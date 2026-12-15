@@ -43,7 +43,7 @@ export function CVPreview({ data }: CVPreviewProps) {
     const namePart = (data.personal.fullName || "Candidate").trim();
     const titlePart = (data.personal.title || "Resume").trim();
 
-    // Clean, standard recruiter-friendly file name: "CV - Anatoli Aliaksandrou - Java Software Engineer"
+    // Clean, standard recruiter-friendly file name: "CV - Marek Kowalski - Senior Software Engineer"
     const exportFileName = `CV - ${namePart} - ${titlePart}`.replace(/[/\\?%*:|"<>]/g, "");
     document.title = exportFileName;
 

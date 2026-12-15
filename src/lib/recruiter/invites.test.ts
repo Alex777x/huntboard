@@ -15,7 +15,7 @@ interface Invite {
 
 describe("Recruiter Privacy & Invites System", () => {
   const candidates: Candidate[] = [
-    { id: "u-1", name: "Anatoli", visible_to_recruiters: true },
+    { id: "u-1", name: "Piotr", visible_to_recruiters: true },
     { id: "u-2", name: "Private User", visible_to_recruiters: false },
     { id: "u-3", name: "Marek", visible_to_recruiters: true },
   ];

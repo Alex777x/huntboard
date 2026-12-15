@@ -5,10 +5,10 @@ describe("CV Data Zod Schema Validation", () => {
   it("should validate a complete valid CV object", () => {
     const validCV = {
       personal: {
-        fullName: "Anatoli Aliaksandrou",
+        fullName: "Marek Kowalski",
         title: "Senior Fullstack Engineer",
         email: "test@example.com",
-        phone: "+48 123 456 789",
+        phone: "+48 555 010 200",
         location: "Warsaw, Poland",
         summary: "6+ years experienced engineer.",
       },
