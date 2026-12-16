@@ -77,3 +77,7 @@ next-env.d.ts
 *.iml
 .project
 *~
+
+# Local agent skills & export archives
+.agents/
+huntboard-rcs-clean.zip
