@@ -369,12 +369,12 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO public.profiles (id, full_name, avatar_url, role)
-    VALUES (
+    SELECT
         NEW.id,
         COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', 'New Member'),
         COALESCE(NEW.raw_user_meta_data->>'avatar_url', NEW.raw_user_meta_data->>'picture', ''),
         COALESCE(NEW.raw_user_meta_data->>'role', 'seeker')
-    );
+    ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.ai_token_balance (profile_id, tokens_remaining, tokens_used)
     VALUES (NEW.id, 50, 0);

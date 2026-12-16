@@ -28,13 +28,7 @@ INSERT INTO applications (
 ('10000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003', 'Linear', NULL, NULL, 'Product Engineer', 'https://linear.app/careers', 'Fast keyboard-first issue tracker.', 'offer', NULL, 'community', 'remote', 'Remote', 160000, 190000, 'USD', 5, 'Offer received! Negotiating equity and remote equipment budget.', NULL, '2026-08-10', NULL, '2026-09-05', '{"score": 96, "matched_skills": ["React", "TypeScript", "Sync Engines", "Tailwind"], "missing_skills": [], "suggestions": []}', '2026-08-10T10:00:00Z', '2026-08-25T10:00:00Z'),
 ('10000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000001', NULL, 'Cloudflare', NULL, NULL, 'Fullstack Platform Engineer', 'https://cloudflare.com/careers', 'Global edge network & developer platform.', 'wishlist', NULL, 'company_site', 'remote', 'San Francisco / Remote', 200000, 250000, 'USD', 5, 'Preparing CV before submitting.', NULL, NULL, NULL, NULL, '{"score": 91, "matched_skills": ["Python", "TypeScript", "Next.js", "Edge Workers"], "missing_skills": [], "suggestions": ["Run ATS Benchmark on CV"]}', '2026-08-25T10:00:00Z', '2026-08-25T10:00:00Z');
 
--- Contacts
-INSERT INTO contacts (
-  id, profile_id, name, role, company_id, company_name, email, phone, linkedin_url, notes, created_at, updated_at
-) VALUES
-('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Jessica Miller', 'Senior Tech Recruiter', '20000000-0000-0000-0000-000000000001', 'Stripe', 'jmiller@stripe.com', '+1 (415) 555-0199', 'https://linkedin.com/in/example', 'Initial phone screen contact. Very responsive to follow-up emails.', '2026-08-20T10:00:00Z', '2026-08-20T10:00:00Z'),
-('30000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'David Chen', 'Engineering Manager (Next.js Team)', '20000000-0000-0000-0000-000000000002', 'Vercel', 'dchen@vercel.com', NULL, 'https://linkedin.com/in/example', 'Interviewer for System Design stage. Focuses on SSR caching & Edge Runtime.', '2026-08-22T10:00:00Z', '2026-08-22T10:00:00Z'),
-('30000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'Karolina Wisniewska', 'Talent Acquisition Partner', '20000000-0000-0000-0000-000000000004', 'Spotify', 'kwisniewska@spotify.com', NULL, 'https://linkedin.com/in/example', 'Coordinates technical panels and interview scheduling.', '2026-08-18T10:00:00Z', '2026-08-18T10:00:00Z');
+-- Contacts are created via the Contacts UI or generated synthetically at runtime.
 
 -- Events
 INSERT INTO events (

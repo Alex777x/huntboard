@@ -5,7 +5,7 @@ export const defaultCVData: CVData = {
     fullName: "Marek Kowalski",
     title: "Senior Java & Full-Stack Engineer",
     email: "marek.kowalski@example.com",
-    phone: "+48 555 010 200",
+    phone: "",
     location: "Warsaw, Poland",
     summary:
       "Senior Software Engineer with over 5 years of experience designing, building, and scaling high-load distributed applications. Specialized in Java, Spring Boot, Hibernate, Apache Kafka, TypeScript, and PostgreSQL. Experienced with event-driven microservices, SQL query optimization, and containerized CI/CD delivery across European fintech and cloud teams.",
