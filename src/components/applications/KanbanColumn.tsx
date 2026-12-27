@@ -14,6 +14,7 @@ import { Application, ApplicationStatus } from "@/types/database";
 import { useI18n } from "@/components/providers/I18nProvider";
 import type { RepostAlert } from "@/lib/career-intel/repost-detector";
 import type { FollowupItem } from "@/lib/career-intel/pipeline-analytics";
+import type { LivenessCheckResult } from "@/lib/career-intel/link-liveness";
 
 interface KanbanColumnProps {
   id: ApplicationStatus;
@@ -21,6 +22,7 @@ interface KanbanColumnProps {
   applications: Application[];
   repostAlerts?: Record<string, RepostAlert>;
   followupById?: Record<string, FollowupItem>;
+  livenessByUrl?: Record<string, LivenessCheckResult>;
   onAddClick?: (status: ApplicationStatus) => void;
   onAddCard?: (status: ApplicationStatus) => void;
   onEditCard?: (app: Application) => void;
@@ -42,6 +44,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({
   applications,
   repostAlerts,
   followupById,
+  livenessByUrl,
   onAddClick,
   onAddCard,
   onEditCard,
@@ -100,6 +103,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({
               onEdit={onEditCard}
               repostAlert={repostAlerts?.[app.id]}
               followupAlert={followupById?.[app.id]}
+              liveness={app.job_url ? livenessByUrl?.[app.job_url] : undefined}
             />
           ))}
         </SortableContext>

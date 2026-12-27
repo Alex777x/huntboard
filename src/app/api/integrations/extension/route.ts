@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSafePublicUrl } from "@/lib/security/ssrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { CURATED_ATS_EMPLOYERS, detectAtsBoardFromUrl } from "@/lib/career-intel/ats-boards";
+import { findEmployerInDirectory } from "@/lib/career-intel/employer-directory";
 
 // Restrict CORS to known origins (extension and local dev)
 const extensionId = process.env.CHROME_EXTENSION_ID;
@@ -90,10 +91,12 @@ export async function POST(req: Request) {
       } else {
         const atsBoard = detectAtsBoardFromUrl(url);
         if (atsBoard) {
+          const fromDirectory = findEmployerInDirectory(atsBoard.provider, atsBoard.slug);
           const known = CURATED_ATS_EMPLOYERS.find(
             (e) => e.provider === atsBoard.provider && e.slug.toLowerCase() === atsBoard.slug.toLowerCase()
           );
-          guessedCompany = known ? known.company : atsBoard.slug.replace(/[-_]+/g, " ");
+          guessedCompany =
+            fromDirectory?.company || known?.company || atsBoard.slug.replace(/[-_]+/g, " ");
         }
       }
 

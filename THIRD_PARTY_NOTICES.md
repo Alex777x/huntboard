@@ -16,7 +16,8 @@ HuntBoard includes independently implemented TypeScript utilities and curated pu
 - `src/lib/career-intel/cv-fact-check.ts`: Baseline CV consistency and metric/company/date verification gate inspired by `verify-cv-facts.mjs`.
 - `src/lib/career-intel/repost-detector.ts`: Repost and duplicate listing detector using title word-set identity, source host grouping, and minimum/maximum span guards inspired by `detect-reposts.mjs`.
 - `src/lib/career-intel/pipeline-analytics.ts`: Follow-up cadence tracking, right-censored pipeline velocity reporting, and all-in annual compensation calculator inspired by `followup-cadence.mjs`, `funnel-velocity.mjs`, and `all-in-comp.mjs`.
-- `src/lib/career-intel/ats-boards.ts`: Public Greenhouse, Lever, and Ashby JSON board connectors and curated European/international employer board slugs adapted under MIT / CC BY 4.0.
+- `src/lib/career-intel/ats-boards.ts` & `src/data/ats-employers.json`: Public Greenhouse, Lever, and Ashby JSON board connectors and 13,254 curated/filtered public employer board entries (6,952 Greenhouse, 4,104 Ashby, 2,198 Lever; 551 EU-tagged) adapted under MIT / CC BY 4.0.
+- `src/lib/career-intel/link-liveness.ts`: Conservative zero-LLM job link liveness checker inspired by `check-liveness.mjs` and `liveness-api.mjs` / `liveness-core.mjs`.
 
 ### MIT License
 

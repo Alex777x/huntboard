@@ -17,8 +17,25 @@ import { Application } from "@/types/database";
 import { useI18n } from "@/components/providers/I18nProvider";
 import {
   AtsBoardJob,
+  AtsProvider,
   CURATED_ATS_EMPLOYERS,
 } from "@/lib/career-intel/ats-boards";
+
+interface EmployerOption {
+  company: string;
+  provider: AtsProvider;
+  slug: string;
+  region: "eu" | "us" | "global";
+  regionHost: "eu" | "global";
+}
+
+const FALLBACK_OPTIONS: EmployerOption[] = CURATED_ATS_EMPLOYERS.map((emp) => ({
+  company: emp.company,
+  provider: emp.provider,
+  slug: emp.slug,
+  region: emp.eu ? "eu" : "global",
+  regionHost: "global",
+}));
 
 interface JobUrlImportDialogProps {
   isOpen: boolean;
@@ -41,8 +58,16 @@ export function JobUrlImportDialog({
   const [isParsing, setIsParsing] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  // ATS Board scanner state
-  const [selectedSlug, setSelectedSlug] = React.useState(CURATED_ATS_EMPLOYERS[0].slug);
+  // Searchable employer catalog state (server-side 13k+ directory with client fallback)
+  const [employerQuery, setEmployerQuery] = React.useState("");
+  const [providerFilter, setProviderFilter] = React.useState<"all" | AtsProvider>("all");
+  const [euOnly, setEuOnly] = React.useState(false);
+  const [employerOptions, setEmployerOptions] = React.useState<EmployerOption[]>(FALLBACK_OPTIONS);
+  const [catalogSize, setCatalogSize] = React.useState<number>(FALLBACK_OPTIONS.length);
+  const [isLoadingEmployers, setIsLoadingEmployers] = React.useState(false);
+  const [selectedEmployer, setSelectedEmployer] = React.useState<EmployerOption>(FALLBACK_OPTIONS[0]);
+
+  // Board scan state
   const [customBoardUrl, setCustomBoardUrl] = React.useState("");
   const [roleQuery, setRoleQuery] = React.useState("");
   const [isScanning, setIsScanning] = React.useState(false);
@@ -95,6 +120,56 @@ export function JobUrlImportDialog({
     };
   }, []);
 
+  // Debounced server-side search against /api/jobs/ats-employers
+  React.useEffect(() => {
+    if (!isOpen || mode !== "ats") return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsLoadingEmployers(true);
+      try {
+        const params = new URLSearchParams({
+          q: employerQuery.trim(),
+          provider: providerFilter,
+          region: euOnly ? "eu" : "all",
+          limit: "25",
+        });
+        const res = await fetch(`/api/jobs/ats-employers?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Directory unavailable");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items)) {
+          setEmployerOptions(data.items);
+          setCatalogSize(typeof data.totalCatalogSize === "number" ? data.totalCatalogSize : data.items.length);
+          return;
+        }
+        throw new Error("Invalid directory response");
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        // Graceful fallback to curated starter list when backend auth/env is offline
+        const q = employerQuery.trim().toLowerCase();
+        const filtered = FALLBACK_OPTIONS.filter((item) => {
+          if (providerFilter !== "all" && item.provider !== providerFilter) return false;
+          if (euOnly && item.region !== "eu") return false;
+          if (q && !item.company.toLowerCase().includes(q) && !item.slug.toLowerCase().includes(q)) {
+            return false;
+          }
+          return true;
+        });
+        setEmployerOptions(filtered);
+        setCatalogSize(FALLBACK_OPTIONS.length);
+      } finally {
+        setIsLoadingEmployers(false);
+      }
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, mode, employerQuery, providerFilter, euOnly]);
+
   const handleParseAndImport = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!url.trim()) return;
@@ -134,13 +209,13 @@ export function JobUrlImportDialog({
     setScanError(null);
 
     try {
-      const employer = CURATED_ATS_EMPLOYERS.find((item) => item.slug === selectedSlug);
       const payload = customBoardUrl.trim()
         ? { boardUrl: customBoardUrl.trim(), query: roleQuery.trim(), limit: 30 }
         : {
-            provider: employer?.provider || "greenhouse",
-            slug: employer?.slug || selectedSlug,
-            company: employer?.company,
+            provider: selectedEmployer.provider,
+            slug: selectedEmployer.slug,
+            regionHost: selectedEmployer.regionHost,
+            company: selectedEmployer.company,
             query: roleQuery.trim(),
             limit: 30,
           };
@@ -199,6 +274,13 @@ export function JobUrlImportDialog({
     onClose();
   };
 
+  const providerButtons: Array<{ value: "all" | AtsProvider; label: string }> = [
+    { value: "all", label: t.applications.intel.allProviders },
+    { value: "greenhouse", label: "Greenhouse" },
+    { value: "ashby", label: "Ashby" },
+    { value: "lever", label: "Lever" },
+  ];
+
   return (
     <dialog
       ref={dialogRef}
@@ -207,7 +289,7 @@ export function JobUrlImportDialog({
         if (isOpen) onClose();
       }}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-xl backdrop:bg-black/50 dark:backdrop:bg-black/70 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-xl backdrop:bg-black/50 dark:backdrop:bg-black/70 backdrop:backdrop-blur-[2px]"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
@@ -271,7 +353,7 @@ export function JobUrlImportDialog({
             <form onSubmit={handleParseAndImport} className="space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
-                  Job URL (LinkedIn / Indeed / Glassdoor) *
+                  Job URL (LinkedIn / Indeed / Glassdoor / ATS) *
                 </label>
                 <Input
                   type="url"
@@ -316,30 +398,106 @@ export function JobUrlImportDialog({
             </form>
           </>
         ) : (
-          <div className="space-y-4">
-            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
-              {t.applications.intel.scanHint}
-            </p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#525252] dark:text-[#a1a1a6]">
+              <span>{t.applications.intel.scanHint}</span>
+              <span className="font-mono text-[11px] tabular-nums text-[#737373] dark:text-[#85858b] shrink-0">
+                {catalogSize.toLocaleString()} {t.applications.intel.catalogCount}
+              </span>
+            </div>
 
             <form onSubmit={handleScanBoard} className="space-y-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
-                  {t.applications.intel.selectEmployer}
-                </label>
-                <select
-                  value={selectedSlug}
-                  onChange={(e) => {
-                    setSelectedSlug(e.target.value);
-                    setCustomBoardUrl("");
-                  }}
-                  className="h-9 w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
-                >
-                  {CURATED_ATS_EMPLOYERS.map((emp) => (
-                    <option key={`${emp.provider}-${emp.slug}`} value={emp.slug}>
-                      {emp.company} — {emp.region} ({emp.provider})
-                    </option>
-                  ))}
-                </select>
+              {/* Searchable Company Directory */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 stroke-[1.5] -translate-y-1/2 text-[#737373] dark:text-[#85858b]" />
+                  <Input
+                    value={employerQuery}
+                    onChange={(e) => setEmployerQuery(e.target.value)}
+                    placeholder={t.applications.intel.searchEmployers}
+                    className="pl-8 text-xs h-9"
+                  />
+                  {isLoadingEmployers && (
+                    <Loader2 className="absolute right-3 top-1/2 h-3.5 w-3.5 stroke-[1.5] -translate-y-1/2 animate-spin text-[#737373]" />
+                  )}
+                </div>
+
+                {/* Provider filter pills + EU toggle */}
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {providerButtons.map((btn) => (
+                      <button
+                        key={btn.value}
+                        type="button"
+                        onClick={() => setProviderFilter(btn.value)}
+                        className={`rounded-[6px] border px-2 py-1 text-[11px] font-medium transition-colors duration-150 ${
+                          providerFilter === btn.value
+                            ? "border-[#0f766e]/40 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/40 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                            : "border-black/[0.08] bg-[#f4f4f5]/60 text-[#525252] hover:bg-[#f4f4f5] dark:border-white/[0.08] dark:bg-[#232325]/60 dark:text-[#a1a1a6] dark:hover:bg-[#232325]"
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setEuOnly((v) => !v)}
+                    className={`rounded-[6px] border px-2 py-1 text-[11px] font-medium transition-colors duration-150 ${
+                      euOnly
+                        ? "border-[#0f766e]/40 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/40 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                        : "border-black/[0.08] bg-[#f4f4f5]/60 text-[#525252] hover:bg-[#f4f4f5] dark:border-white/[0.08] dark:bg-[#232325]/60 dark:text-[#a1a1a6] dark:hover:bg-[#232325]"
+                    }`}
+                  >
+                    {t.applications.intel.euOnly}
+                  </button>
+                </div>
+
+                {/* Employer result selector */}
+                <div className="max-h-36 overflow-y-auto rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+                  {employerOptions.length === 0 ? (
+                    <div className="p-3 text-center text-xs text-[#737373] dark:text-[#85858b]">
+                      {t.applications.intel.noBoardJobs}
+                    </div>
+                  ) : (
+                    employerOptions.map((emp) => {
+                      const isSelected =
+                        !customBoardUrl.trim() &&
+                        selectedEmployer.provider === emp.provider &&
+                        selectedEmployer.slug === emp.slug;
+                      return (
+                        <button
+                          key={`${emp.provider}:${emp.slug}`}
+                          type="button"
+                          onClick={() => {
+                            setSelectedEmployer(emp);
+                            setCustomBoardUrl("");
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors duration-150 ${
+                            isSelected
+                              ? "bg-[#0f766e]/[0.08] text-[#171717] dark:bg-[#2dd4bf]/[0.10] dark:text-[#ededed]"
+                              : "text-[#525252] hover:bg-[#f4f4f5] dark:text-[#a1a1a6] dark:hover:bg-[#232325]"
+                          }`}
+                        >
+                          <span className="font-medium text-[#171717] dark:text-[#ededed] truncate">
+                            {emp.company}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {emp.region === "eu" && (
+                              <span className="font-mono text-[10px] uppercase text-[#0f766e] dark:text-[#2dd4bf]">
+                                EU
+                              </span>
+                            )}
+                            <span className="font-mono text-[10px] text-[#737373] dark:text-[#85858b]">
+                              {emp.provider}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -351,7 +509,7 @@ export function JobUrlImportDialog({
                   value={customBoardUrl}
                   onChange={(e) => setCustomBoardUrl(e.target.value)}
                   placeholder="https://boards.greenhouse.io/company"
-                  className="text-xs"
+                  className="text-xs h-9"
                 />
               </div>
 
@@ -385,9 +543,9 @@ export function JobUrlImportDialog({
             )}
 
             {boardJobs && (
-              <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
                 {boardJobs.length === 0 ? (
-                  <div className="rounded-[8px] border border-dashed border-black/[0.08] dark:border-white/[0.08] p-6 text-center text-xs text-[#737373] dark:text-[#85858b]">
+                  <div className="rounded-[8px] border border-dashed border-black/[0.08] dark:border-white/[0.08] p-5 text-center text-xs text-[#737373] dark:text-[#85858b]">
                     {t.applications.intel.noBoardJobs}
                   </div>
                 ) : (

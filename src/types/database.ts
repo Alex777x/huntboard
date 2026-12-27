@@ -144,6 +144,15 @@ export interface Application {
   updated_at: string;
 }
 
+export interface ApplicationTimelineEvent {
+  id: string;
+  application_id: string;
+  event_type: string;
+  description: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
 export interface CommunityPost {
   id: string;
   author_id: string;

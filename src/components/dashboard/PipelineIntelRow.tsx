@@ -10,14 +10,16 @@ import {
   computeAllInComp,
   type FollowupSummary,
   type PipelineVelocityReport,
+  type StageHopVelocityReport,
 } from "@/lib/career-intel/pipeline-analytics";
 
 interface PipelineIntelRowProps {
   velocity: PipelineVelocityReport;
   followups: FollowupSummary;
+  hopVelocity: StageHopVelocityReport;
 }
 
-export function PipelineIntelRow({ velocity, followups }: PipelineIntelRowProps) {
+export function PipelineIntelRow({ velocity, followups, hopVelocity }: PipelineIntelRowProps) {
   const { t, fmt } = useI18n();
   const [compCurrency, setCompCurrency] = React.useState<CompCurrency>("EUR");
   const [compBase, setCompBase] = React.useState("95000");
@@ -116,6 +118,58 @@ export function PipelineIntelRow({ velocity, followups }: PipelineIntelRowProps)
             {t.dashboard.intel.smallSample}
           </p>
         )}
+
+        {/* Hop-by-hop Stage Transition Velocity Ledger */}
+        <div className="space-y-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+            <span>{t.dashboard.intel.stageHopsTitle}</span>
+            <span className="font-mono tabular-nums text-[#737373] dark:text-[#85858b]">
+              {hopVelocity.totalTransitions}
+            </span>
+          </div>
+
+          {hopVelocity.hops.every((h) => h.count === 0) ? (
+            <p className="text-xs text-[#737373] dark:text-[#85858b]">
+              {t.dashboard.intel.stageHopsEmpty}
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {hopVelocity.hops.map((h) => {
+                const labelMap: Record<string, string> = {
+                  "applied->phone_screen": t.dashboard.intel.hopAppliedToScreen,
+                  "phone_screen->interview": t.dashboard.intel.hopScreenToInterview,
+                  "interview->offer": t.dashboard.intel.hopInterviewToOffer,
+                  "applied->rejected": t.dashboard.intel.hopAppliedToRejected,
+                };
+                return (
+                  <div
+                    key={h.hop}
+                    className="flex items-center justify-between gap-2 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5]/60 dark:bg-[#232325]/60 px-3 py-1.5 text-xs"
+                  >
+                    <span className="text-[#525252] dark:text-[#a1a1a6] truncate">
+                      {labelMap[h.hop] || h.hop}
+                    </span>
+                    <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums shrink-0">
+                      <span className="text-[#171717] dark:text-[#ededed]">
+                        {t.dashboard.intel.medianLabel}:{" "}
+                        {h.medianDays !== null
+                          ? `${h.medianDays}${t.dashboard.intel.daysUnit}`
+                          : "—"}
+                      </span>
+                      <span className="text-[#737373] dark:text-[#85858b]">
+                        {t.dashboard.intel.p75Label}:{" "}
+                        {h.p75Days !== null ? `${h.p75Days}${t.dashboard.intel.daysUnit}` : "—"}
+                      </span>
+                      <span className="text-[#737373] dark:text-[#85858b]">
+                        {t.dashboard.intel.samplesLabel}={h.count}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </Card>
 
       {/* All-in Compensation Calculator (locale-aware via fmt.formatCurrency) */}

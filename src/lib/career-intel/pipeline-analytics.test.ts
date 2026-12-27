@@ -3,6 +3,7 @@ import {
   computeAllInComp,
   computeFollowupCadence,
   computePipelineVelocity,
+  computeStageHopVelocity,
 } from "./pipeline-analytics";
 import type { Application } from "@/types/database";
 
@@ -105,5 +106,34 @@ describe("pipeline-analytics", () => {
     expect(result.allInTotal).toBe(142800);
     expect(result.deltaAmount).toBe(52800);
     expect(result.missingComponents).toEqual([]);
+  });
+
+  it("computes hop-by-hop median/p75 velocity and excludes same-day catch-up hops", () => {
+    const report = computeStageHopVelocity([
+      // App 1: applied -> phone_screen (6d) -> interview (4d) -> offer (5d)
+      { applicationId: "a1", from: "wishlist", to: "applied", timestamp: "2026-11-01T10:00:00Z" },
+      { applicationId: "a1", from: "applied", to: "phone_screen", timestamp: "2026-11-07T10:00:00Z" },
+      { applicationId: "a1", from: "phone_screen", to: "interview", timestamp: "2026-11-11T10:00:00Z" },
+      { applicationId: "a1", from: "interview", to: "offer", timestamp: "2026-11-16T10:00:00Z" },
+      // App 2: applied -> phone_screen (10d), applied -> rejected (20d)
+      { applicationId: "a2", from: null, to: "applied", timestamp: "2026-11-01T10:00:00Z" },
+      { applicationId: "a2", from: "applied", to: "phone_screen", timestamp: "2026-11-11T10:00:00Z" },
+      { applicationId: "a2", from: "applied", to: "rejected", timestamp: "2026-11-21T10:00:00Z" },
+      // App 3: same-day catch-up (0d excluded)
+      { applicationId: "a3", from: "applied", to: "phone_screen", timestamp: "2026-11-12T10:00:00Z" },
+    ]);
+
+    const appToScreen = report.hops.find((h) => h.hop === "applied->phone_screen");
+    expect(appToScreen?.count).toBe(2);
+    expect(appToScreen?.medianDays).toBe(8);
+    expect(appToScreen?.sameDayExcluded).toBe(1);
+
+    const screenToInt = report.hops.find((h) => h.hop === "phone_screen->interview");
+    expect(screenToInt?.medianDays).toBe(4);
+
+    const intToOffer = report.hops.find((h) => h.hop === "interview->offer");
+    expect(intToOffer?.medianDays).toBe(5);
+
+    expect(report.medianRejectionDays).toBe(20);
   });
 });

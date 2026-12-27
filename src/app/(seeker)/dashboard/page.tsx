@@ -20,6 +20,8 @@ import { Application } from "@/types/database";
 import {
   computeFollowupCadence,
   computePipelineVelocity,
+  computeStageHopVelocity,
+  type StageTransitionRecord,
 } from "@/lib/career-intel/pipeline-analytics";
 import { PipelineIntelRow } from "@/components/dashboard/PipelineIntelRow";
 
@@ -35,6 +37,7 @@ export default function SeekerDashboardPage() {
   const { t, fmt } = useI18n();
   const [loading, setLoading] = React.useState(true);
   const [applications, setApplications] = React.useState<Application[]>([]);
+  const [transitions, setTransitions] = React.useState<StageTransitionRecord[]>([]);
   const [stats, setStats] = React.useState({
     activeApplications: 0,
     interviewRate: 0,
@@ -53,6 +56,19 @@ export default function SeekerDashboardPage() {
 
   React.useEffect(() => {
     async function loadDashboard() {
+      // Load local transition ledger first so local-first mode works seamlessly
+      let localTransitions: StageTransitionRecord[] = [];
+      try {
+        const raw = localStorage.getItem("huntboard_stage_transitions");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) localTransitions = parsed;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      setTransitions(localTransitions);
+
       try {
         const supabase = createClient();
         const {
@@ -64,7 +80,7 @@ export default function SeekerDashboardPage() {
           return;
         }
 
-        const [appsRes, tokensRes, invitesRes] = await Promise.all([
+        const [appsRes, tokensRes, invitesRes, timelineRes] = await Promise.all([
           supabase
             .from("applications")
             .select(
@@ -83,7 +99,27 @@ export default function SeekerDashboardPage() {
             .eq("receiver_id", user.id)
             .eq("status", "pending")
             .limit(1),
+          supabase
+            .from("application_timeline")
+            .select("application_id, metadata, created_at")
+            .eq("event_type", "status_change")
+            .order("created_at", { ascending: true })
+            .limit(500),
         ]);
+
+        const dbTransitions: StageTransitionRecord[] = Array.isArray(timelineRes.data)
+          ? timelineRes.data
+              .map((row: { application_id: string; metadata: Record<string, unknown> | null; created_at: string }) => ({
+                applicationId: row.application_id,
+                from: typeof row.metadata?.from === "string" ? row.metadata.from : null,
+                to: typeof row.metadata?.to === "string" ? row.metadata.to : "",
+                timestamp: row.created_at,
+              }))
+              .filter((r) => Boolean(r.to))
+          : [];
+        if (dbTransitions.length > 0) {
+          setTransitions(dbTransitions);
+        }
 
         const apps: Application[] = (appsRes.data as Application[]) || [];
         setApplications(apps);
@@ -135,6 +171,11 @@ export default function SeekerDashboardPage() {
   const followups = React.useMemo(
     () => computeFollowupCadence(applications),
     [applications]
+  );
+
+  const hopVelocity = React.useMemo(
+    () => computeStageHopVelocity(transitions),
+    [transitions]
   );
 
   // Neutral graphite steps for early stages; single signal accent for active conversion (Interview / Offer)
@@ -473,7 +514,11 @@ export default function SeekerDashboardPage() {
       </div>
 
       {/* Career Intelligence Row: Cadence/Velocity & All-in Compensation */}
-      <PipelineIntelRow velocity={velocity} followups={followups} />
+      <PipelineIntelRow
+        velocity={velocity}
+        followups={followups}
+        hopVelocity={hopVelocity}
+      />
     </div>
   );
 }

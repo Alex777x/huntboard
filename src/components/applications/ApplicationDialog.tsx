@@ -12,11 +12,14 @@ import {
   FileText,
   Save,
   Trash2,
+  Loader2,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Application, ApplicationStatus, WorkFormat, ApplicationSource } from "@/types/database";
+import type { LivenessCheckResult } from "@/lib/career-intel/link-liveness";
 
 interface ApplicationDialogProps {
   isOpen: boolean;
@@ -36,6 +39,8 @@ export function ApplicationDialog({
   onDelete,
 }: ApplicationDialogProps) {
   const { t } = useI18n();
+  const [isCheckingLink, setIsCheckingLink] = React.useState(false);
+  const [linkResult, setLinkResult] = React.useState<LivenessCheckResult | null>(null);
   const [formData, setFormData] = React.useState<Partial<Application>>({
     job_title: "",
     company_name: "",
@@ -163,15 +168,89 @@ export function ApplicationDialog({
                 <LinkIcon className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                 <span>Job vacancy URL</span>
               </label>
-              <Input
-                type="url"
-                value={formData.job_url || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, job_url: e.target.value })
-                }
-                placeholder="https://..."
-                className="text-xs"
-              />
+              <div className="flex gap-1.5">
+                <Input
+                  type="url"
+                  value={formData.job_url || ""}
+                  onChange={(e) => {
+                    setFormData({ ...formData, job_url: e.target.value });
+                    setLinkResult(null);
+                  }}
+                  placeholder="https://..."
+                  className="text-xs flex-1"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!formData.job_url?.trim() || isCheckingLink}
+                  onClick={async () => {
+                    const target = formData.job_url?.trim();
+                    if (!target) return;
+                    setIsCheckingLink(true);
+                    setLinkResult(null);
+                    try {
+                      const res = await fetch("/api/jobs/check-liveness", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ urls: [target] }),
+                      });
+                      const data = await res.json();
+                      if (res.ok && data.ok && data.results?.[target]) {
+                        setLinkResult(data.results[target]);
+                      } else {
+                        setLinkResult({
+                          url: target,
+                          verdict: "uncertain",
+                          reason: data.error || "Check unavailable",
+                          method: "http-html",
+                          checkedAt: new Date().toISOString(),
+                        });
+                      }
+                    } catch {
+                      setLinkResult({
+                        url: target,
+                        verdict: "uncertain",
+                        reason: "Check unavailable",
+                        method: "http-html",
+                        checkedAt: new Date().toISOString(),
+                      });
+                    } finally {
+                      setIsCheckingLink(false);
+                    }
+                  }}
+                  className="h-9 px-2.5 text-xs shrink-0"
+                >
+                  {isCheckingLink ? (
+                    <Loader2 className="h-3.5 w-3.5 stroke-[1.5] animate-spin" />
+                  ) : (
+                    <Activity className="h-3.5 w-3.5 stroke-[1.5]" />
+                  )}
+                  <span className="hidden sm:inline">{t.applications.intel.checkLinkSingle}</span>
+                </Button>
+              </div>
+              {linkResult && (
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <span
+                    className={`rounded-[4px] border px-1.5 py-0.5 font-mono ${
+                      linkResult.verdict === "active"
+                        ? "border-[#16a34a]/25 bg-[#16a34a]/10 text-[#15803d] dark:text-[#4cc38a]"
+                        : linkResult.verdict === "expired"
+                        ? "border-[#dc2626]/25 bg-[#dc2626]/10 text-[#dc2626] dark:text-[#e5484d]"
+                        : "border-black/[0.08] bg-[#f4f4f5] text-[#525252] dark:border-white/[0.08] dark:bg-[#232325] dark:text-[#a1a1a6]"
+                    }`}
+                  >
+                    {linkResult.verdict === "active"
+                      ? t.applications.intel.linkActive
+                      : linkResult.verdict === "expired"
+                      ? t.applications.intel.linkExpired
+                      : t.applications.intel.linkUncertain}
+                  </span>
+                  <span className="text-[#737373] dark:text-[#85858b] truncate">
+                    {linkResult.reason}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

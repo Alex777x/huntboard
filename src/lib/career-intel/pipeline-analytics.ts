@@ -310,3 +310,109 @@ export function computeAllInComp(
     deltaPct,
   };
 }
+
+export interface StageTransitionRecord {
+  applicationId: string;
+  from: string | null;
+  to: string;
+  timestamp: string;
+}
+
+export interface StageHopMetric {
+  hop: string;
+  from: string;
+  to: string;
+  count: number;
+  medianDays: number | null;
+  p75Days: number | null;
+  sameDayExcluded: number;
+}
+
+export interface StageHopVelocityReport {
+  hops: StageHopMetric[];
+  totalTransitions: number;
+  medianRejectionDays: number | null;
+}
+
+const STANDARD_HOPS: Array<{ from: string; to: string }> = [
+  { from: "applied", to: "phone_screen" },
+  { from: "phone_screen", to: "interview" },
+  { from: "interview", to: "offer" },
+  { from: "applied", to: "rejected" },
+];
+
+/**
+ * Computes hop-by-hop median and p75 transition days from an append-only
+ * stage transition ledger (e.g., public.application_timeline).
+ * Same-day (0-day) catch-up hops are excluded from medians and counted separately.
+ */
+export function computeStageHopVelocity(
+  records: StageTransitionRecord[]
+): StageHopVelocityReport {
+  const byApp = new Map<string, StageTransitionRecord[]>();
+
+  for (const rec of records) {
+    if (!rec.applicationId || !rec.to || !parseDate(rec.timestamp)) continue;
+    const list = byApp.get(rec.applicationId) || [];
+    list.push(rec);
+    byApp.set(rec.applicationId, list);
+  }
+
+  const hopDurations = new Map<string, { days: number[]; sameDayExcluded: number }>();
+  for (const h of STANDARD_HOPS) {
+    hopDurations.set(`${h.from}->${h.to}`, { days: [], sameDayExcluded: 0 });
+  }
+
+  for (const appRecords of byApp.values()) {
+    const sorted = [...appRecords].sort(
+      (a, b) => (parseDate(a.timestamp)?.getTime() || 0) - (parseDate(b.timestamp)?.getTime() || 0)
+    );
+
+    const firstSeen = new Map<string, Date>();
+    for (const r of sorted) {
+      const ts = parseDate(r.timestamp);
+      if (!ts) continue;
+      if (r.from && !firstSeen.has(r.from)) {
+        firstSeen.set(r.from, ts);
+      }
+      if (!firstSeen.has(r.to)) {
+        firstSeen.set(r.to, ts);
+      }
+    }
+
+    for (const h of STANDARD_HOPS) {
+      const start = firstSeen.get(h.from);
+      const end = firstSeen.get(h.to);
+      if (!start || !end || end.getTime() < start.getTime()) continue;
+      const bucket = hopDurations.get(`${h.from}->${h.to}`)!;
+      const days = diffDays(start, end);
+      if (days === 0) {
+        bucket.sameDayExcluded += 1;
+      } else {
+        bucket.days.push(days);
+      }
+    }
+  }
+
+  const hops: StageHopMetric[] = STANDARD_HOPS.map((h) => {
+    const key = `${h.from}->${h.to}`;
+    const bucket = hopDurations.get(key)!;
+    return {
+      hop: key,
+      from: h.from,
+      to: h.to,
+      count: bucket.days.length,
+      medianDays: median(bucket.days),
+      p75Days: p75(bucket.days),
+      sameDayExcluded: bucket.sameDayExcluded,
+    };
+  });
+
+  const rej = hops.find((h) => h.hop === "applied->rejected");
+
+  return {
+    hops,
+    totalTransitions: records.length,
+    medianRejectionDays: rej?.medianDays ?? null,
+  };
+}

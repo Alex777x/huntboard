@@ -17,12 +17,14 @@ import { safeHref } from "@/lib/utils";
 import { useI18n } from "@/components/providers/I18nProvider";
 import type { RepostAlert } from "@/lib/career-intel/repost-detector";
 import type { FollowupItem } from "@/lib/career-intel/pipeline-analytics";
+import type { LivenessCheckResult } from "@/lib/career-intel/link-liveness";
 
 interface KanbanCardProps {
   application: Application;
   onEdit?: (app: Application) => void;
   repostAlert?: RepostAlert;
   followupAlert?: FollowupItem;
+  liveness?: LivenessCheckResult;
 }
 
 export const KanbanCard = React.memo(function KanbanCard({
@@ -30,6 +32,7 @@ export const KanbanCard = React.memo(function KanbanCard({
   onEdit,
   repostAlert,
   followupAlert,
+  liveness,
 }: KanbanCardProps) {
   const { t, fmt } = useI18n();
   const {
@@ -124,8 +127,10 @@ export const KanbanCard = React.memo(function KanbanCard({
           </span>
         </div>
 
-        {/* Quiet Intelligence Pills: Follow-up Due & Repost Guard */}
-        {(repostAlert || (followupAlert && followupAlert.level !== "ok")) && (
+        {/* Quiet Intelligence Pills: Follow-up Due, Repost Guard & Link Liveness */}
+        {(repostAlert ||
+          (followupAlert && followupAlert.level !== "ok") ||
+          (liveness && liveness.verdict !== "uncertain")) && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {followupAlert && followupAlert.level !== "ok" && (
               <span
@@ -151,6 +156,20 @@ export const KanbanCard = React.memo(function KanbanCard({
                 <span>
                   {t.applications.intel.repost} ×{repostAlert.clusterSize}
                 </span>
+              </span>
+            )}
+            {liveness && liveness.verdict !== "uncertain" && (
+              <span
+                title={liveness.reason}
+                className={`inline-flex items-center rounded-[4px] border px-1.5 py-0.5 font-mono text-[11px] ${
+                  liveness.verdict === "active"
+                    ? "border-[#16a34a]/25 bg-[#16a34a]/10 text-[#15803d] dark:text-[#4cc38a]"
+                    : "border-[#dc2626]/25 bg-[#dc2626]/10 text-[#dc2626] dark:text-[#e5484d]"
+                }`}
+              >
+                {liveness.verdict === "active"
+                  ? t.applications.intel.linkActive
+                  : t.applications.intel.linkExpired}
               </span>
             )}
           </div>

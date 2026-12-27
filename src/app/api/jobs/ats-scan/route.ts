@@ -16,6 +16,7 @@ const MAX_RESPONSE_BYTES = 10 * 1024 * 1024; // 10 MB safety cap
 const AtsScanRequestSchema = z.object({
   provider: z.enum(["greenhouse", "lever", "ashby"]).optional(),
   slug: z.string().trim().min(1).max(80).optional(),
+  regionHost: z.enum(["eu", "global"]).optional().default("global"),
   boardUrl: z.string().trim().url().max(2048).optional().or(z.literal("")),
   company: z.string().trim().max(120).optional(),
   query: z.string().trim().max(120).optional().default(""),
@@ -60,11 +61,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { provider: rawProvider, slug: rawSlug, boardUrl, company, query, limit } = parsed.data;
+    const {
+      provider: rawProvider,
+      slug: rawSlug,
+      regionHost: requestedRegionHost,
+      boardUrl,
+      company,
+      query,
+      limit,
+    } = parsed.data;
 
     let provider: AtsProvider;
     let slug: string;
-    let regionHost: "eu" | "global" = "global";
+    let regionHost: "eu" | "global" = requestedRegionHost;
 
     if (boardUrl && boardUrl.trim()) {
       const detected = detectAtsBoardFromUrl(boardUrl.trim());
