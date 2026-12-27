@@ -50,7 +50,7 @@ export function NewPostDialog({ isOpen, onClose, onPostCreated, authorName = "An
   const handleAddTag = (e: React.KeyboardEvent | React.MouseEvent) => {
     if ("key" in e && e.key !== "Enter") return;
     e.preventDefault();
-    if (!tagInput.trim() || tags.some(t => t.toLowerCase() === tagInput.trim().toLowerCase())) return;
+    if (!tagInput.trim() || tags.some((t) => t.toLowerCase() === tagInput.trim().toLowerCase())) return;
     setTags([...tags, tagInput.trim()]);
     setTagInput("");
   };
@@ -75,129 +75,146 @@ export function NewPostDialog({ isOpen, onClose, onPostCreated, authorName = "An
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in-0">
-      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Globe className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-lg rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed] flex items-center gap-2">
+              <Globe className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
               <span>{t.community.postJob}</span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.community.newPostSubtitle}
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t.community.companyNameStar}</label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                {t.community.companyNameStar}
+              </label>
               <Input
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder={t.community.companyPlaceholder}
-                className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
+                className="text-xs"
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t.community.jobTitleStar}</label>
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                {t.community.jobTitleStar}
+              </label>
               <Input
                 required
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder={t.community.jobTitlePlaceholder}
-                className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
+                className="text-xs"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t.community.jobUrlStar}</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              {t.community.jobUrlStar}
+            </label>
             <Input
               type="url"
               value={jobUrl}
               onChange={(e) => setJobUrl(e.target.value)}
               placeholder={t.community.jobUrlPlaceholder}
-              className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
+              className="text-xs"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Format</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                Format
+              </label>
               <select
                 value={workFormat}
                 onChange={(e) => setWorkFormat(e.target.value as typeof workFormat)}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200"
+                className="h-9 w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
               >
                 <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
                 <option value="onsite">On-site</option>
               </select>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Location</label>
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                Location
+              </label>
               <Input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. EU / Remote"
-                className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
+                placeholder="e.g. Warsaw / EU / Remote"
+                className="text-xs"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Why is this role great? (Summary)</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Role summary & context
+            </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Highlights on salary, tech stack, team culture..."
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-sans"
+              placeholder="Highlights on salary range, tech stack, team setup..."
+              className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Tech Tags</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Tech tags
+            </label>
             <div className="flex gap-2">
               <Input
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={handleAddTag}
                 placeholder="e.g. Next.js, Postgres (Enter)"
-                className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 flex-1"
+                className="text-xs flex-1"
               />
-              <Button type="button" size="sm" onClick={handleAddTag} className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs">
+              <Button type="button" variant="secondary" onClick={handleAddTag}>
                 {t.common.add}
               </Button>
             </div>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {tags.map((t) => (
-                <span
-                  key={t}
-                  onClick={() => setTags(tags.filter((x) => x !== t))}
-                  className="cursor-pointer rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-[10px] text-slate-700 dark:text-slate-200 hover:text-red-500"
+            <div className="flex flex-wrap gap-2 pt-1">
+              {tags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setTags(tags.filter((x) => x !== tag))}
+                  className="inline-flex items-center gap-1 rounded-[6px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] px-2 py-1 text-xs text-[#525252] dark:text-[#a1a1a6] hover:text-[#dc2626] dark:hover:text-[#e5484d] transition-colors duration-150"
                 >
-                  {t} ×
-                </span>
+                  <span>{tag}</span>
+                  <span>×</span>
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3">
-            <Button type="button" variant="ghost" size="sm" onClick={onClose} className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white">
+          <div className="flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] pt-4">
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               {t.common.cancel}
             </Button>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md">
-              <Save className="h-3.5 w-3.5" />
+            <Button type="submit" size="sm">
+              <Save className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.community.publishPost}</span>
             </Button>
           </div>

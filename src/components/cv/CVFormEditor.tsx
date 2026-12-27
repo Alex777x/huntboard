@@ -5,14 +5,14 @@ import {
   User,
   Briefcase,
   GraduationCap,
-  Sparkles,
+  SlidersHorizontal,
   Plus,
   Trash2,
   Languages,
   Save,
   Check,
   Shield,
-  Wand2,
+  FileText,
   Loader2,
   BookmarkPlus,
   RefreshCw,
@@ -310,58 +310,54 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
   };
 
   return (
-    <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 space-y-5 shadow-sm relative">
+    <Card className="p-5 space-y-5 relative">
       {/* 1. Save Version Modal */}
       {isSaveModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in-0 zoom-in-95">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <BookmarkPlus className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#19191b] rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
+              <div className="flex items-center gap-2">
+                <BookmarkPlus className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.saveVersionModalTitle}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsSaveModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed">
               {t.cv.saveVersionModalDesc}
             </p>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.versionNameLabel}
               </label>
               <Input
                 value={versionNameInput}
                 onChange={(e) => setVersionNameInput(e.target.value)}
                 placeholder={t.cv.versionNamePlaceholder}
-                className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs font-medium"
+                className="text-xs"
                 autoFocus
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsSaveModalOpen(false)}
-                className="text-xs"
               >
                 {t.common.cancel}
               </Button>
-              <Button
-                size="sm"
-                onClick={handleConfirmSaveVersion}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5"
-              >
-                <Save className="h-3.5 w-3.5" />
+              <Button size="sm" onClick={handleConfirmSaveVersion}>
+                <Save className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>{t.cv.saveVersionBtn}</span>
               </Button>
             </div>
@@ -371,26 +367,29 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
 
       {/* 2. AI Summary Before / After Modal */}
       {isSummaryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 space-y-5 shadow-2xl animate-in fade-in-0 zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#19191b] rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] max-w-2xl w-full p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <FileText className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.summaryModalTitle}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsSummaryModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             {/* Tone selector */}
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-500 font-medium">{t.cv.summaryToneLabel}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-[#525252] dark:text-[#a1a1a6] font-medium">
+                {t.cv.summaryToneLabel}
+              </span>
               {[
                 { id: "professional", label: t.cv.toneProfessional },
                 { id: "leadership", label: t.cv.toneLeadership },
@@ -398,14 +397,15 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
               ].map((tOpt) => (
                 <button
                   key={tOpt.id}
+                  type="button"
                   onClick={() => {
                     setSummaryTone(tOpt.id as any);
                     handleOpenSummaryAI(tOpt.id as any);
                   }}
-                  className={`px-2.5 py-1 rounded-lg border text-xs transition-all ${
+                  className={`h-8 px-3 rounded-[8px] border text-xs font-medium transition-colors duration-150 ${
                     summaryTone === tOpt.id
-                      ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold"
-                      : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                      ? "border-[#0f766e]/40 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/40 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                      : "border-black/[0.10] dark:border-white/[0.10] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]"
                   }`}
                 >
                   {tOpt.label}
@@ -415,32 +415,36 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
 
             {/* Before / After Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                   {t.cv.originalSummary}
                 </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed min-h-[140px] max-h-[220px] overflow-y-auto">
-                  {cvData.personal.summary || <span className="italic text-slate-400">Empty summary</span>}
+                <div className="rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-4 text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed min-h-[140px] max-h-[220px] overflow-y-auto">
+                  {cvData.personal.summary || (
+                    <span className="text-[#737373] dark:text-[#85858b]">Empty summary</span>
+                  )}
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" /> {t.cv.aiSuggestedSummary}
+                  <span className="text-xs font-medium text-[#0f766e] dark:text-[#2dd4bf]">
+                    {t.cv.aiSuggestedSummary}
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleOpenSummaryAI(summaryTone)}
                     disabled={isOptimizingSummary}
-                    className="text-[11px] text-slate-500 hover:text-indigo-600 flex items-center gap-1"
+                    className="text-xs text-[#525252] dark:text-[#a1a1a6] hover:text-[#0f766e] dark:hover:text-[#2dd4bf] flex items-center gap-1 transition-colors duration-150"
                   >
-                    <RefreshCw className={`h-3 w-3 ${isOptimizingSummary ? "animate-spin" : ""}`} /> {t.cv.regenerateBtn}
+                    <RefreshCw className={`h-3 w-3 stroke-[1.5] ${isOptimizingSummary ? "animate-spin" : ""}`} />
+                    <span>{t.cv.regenerateBtn}</span>
                   </button>
                 </div>
-                <div className="rounded-xl border border-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-950/30 p-3.5 text-xs text-slate-900 dark:text-slate-100 leading-relaxed min-h-[140px] max-h-[220px] overflow-y-auto font-medium">
+                <div className="rounded-[12px] border border-[#0f766e]/25 dark:border-[#2dd4bf]/25 bg-[#0f766e]/[0.05] dark:bg-[#2dd4bf]/[0.05] p-4 text-xs text-[#171717] dark:text-[#ededed] leading-relaxed min-h-[140px] max-h-[220px] overflow-y-auto">
                   {isOptimizingSummary ? (
-                    <div className="flex items-center justify-center h-full text-slate-400 gap-2 py-8">
-                      <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
+                    <div className="flex items-center justify-center h-full text-[#737373] dark:text-[#85858b] gap-2 py-8">
+                      <Loader2 className="h-4 w-4 stroke-[1.5] animate-spin text-[#0f766e] dark:text-[#2dd4bf]" />
                       <span>{t.cv.optimizingBtn}</span>
                     </div>
                   ) : (
@@ -450,12 +454,11 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsSummaryModalOpen(false)}
-                className="text-xs"
               >
                 {t.common.cancel}
               </Button>
@@ -463,9 +466,8 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                 size="sm"
                 disabled={isOptimizingSummary || !generatedSummary}
                 onClick={handleApplySummary}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>{t.cv.applySummaryBtn}</span>
               </Button>
             </div>
@@ -475,48 +477,51 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
 
       {/* 3. AI Bullets Before / After Modal */}
       {bulletsModalTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-3xl w-full p-6 space-y-5 shadow-2xl animate-in fade-in-0 zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#19191b] rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] max-w-3xl w-full p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <FileText className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.bulletsModalTitle}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setBulletsModalTarget(null)}
-                className="text-slate-400 hover:text-slate-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.bulletsModalDesc}
             </p>
 
             {/* Before / After Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                   {t.cv.originalBullets}
                 </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 text-xs font-mono text-slate-700 dark:text-slate-300 leading-relaxed min-h-[160px] max-h-[260px] overflow-y-auto whitespace-pre-wrap">
-                  {originalBulletsText || <span className="italic text-slate-400 font-sans">No bullets typed</span>}
+                <div className="rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-4 text-xs font-mono text-[#525252] dark:text-[#a1a1a6] leading-relaxed min-h-[160px] max-h-[260px] overflow-y-auto whitespace-pre-wrap">
+                  {originalBulletsText || (
+                    <span className="text-[#737373] dark:text-[#85858b] font-sans">No bullets typed</span>
+                  )}
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" /> {t.cv.aiEnhancedBullets}
+                  <span className="text-xs font-medium text-[#0f766e] dark:text-[#2dd4bf]">
+                    {t.cv.aiEnhancedBullets}
                   </span>
                 </div>
-                <div className="rounded-xl border border-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-950/30 p-3.5 text-xs font-mono text-slate-900 dark:text-slate-100 leading-relaxed min-h-[160px] max-h-[260px] overflow-y-auto whitespace-pre-wrap font-medium">
+                <div className="rounded-[12px] border border-[#0f766e]/25 dark:border-[#2dd4bf]/25 bg-[#0f766e]/[0.05] dark:bg-[#2dd4bf]/[0.05] p-4 text-xs font-mono text-[#171717] dark:text-[#ededed] leading-relaxed min-h-[160px] max-h-[260px] overflow-y-auto whitespace-pre-wrap">
                   {isEnhancingBullets ? (
-                    <div className="flex items-center justify-center h-full text-slate-400 gap-2 py-10 font-sans">
-                      <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
+                    <div className="flex items-center justify-center h-full text-[#737373] dark:text-[#85858b] gap-2 py-10 font-sans">
+                      <Loader2 className="h-4 w-4 stroke-[1.5] animate-spin text-[#0f766e] dark:text-[#2dd4bf]" />
                       <span>{t.cv.enhancingBtn}</span>
                     </div>
                   ) : (
@@ -526,12 +531,11 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setBulletsModalTarget(null)}
-                className="text-xs"
               >
                 {t.common.cancel}
               </Button>
@@ -539,9 +543,8 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                 size="sm"
                 disabled={isEnhancingBullets || !generatedBulletsText}
                 onClick={handleApplyBullets}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>{t.cv.applyBulletsBtn}</span>
               </Button>
             </div>
@@ -551,34 +554,35 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
 
       {/* 4. AI Skills Extractor Modal */}
       {isSkillsModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 space-y-4 shadow-2xl animate-in fade-in-0 zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#19191b] rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <SlidersHorizontal className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.skillsModalTitle}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsSkillsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.skillsModalDesc}
             </p>
 
             {isExtractingSkills ? (
-              <div className="flex items-center justify-center py-10 gap-2 text-xs text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
+              <div className="flex items-center justify-center py-10 gap-2 text-xs text-[#737373] dark:text-[#85858b]">
+                <Loader2 className="h-4 w-4 stroke-[1.5] animate-spin text-[#0f766e] dark:text-[#2dd4bf]" />
                 <span>{t.cv.extractingSkillsBtn}</span>
               </div>
             ) : extractedSkillsList.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-500">
+              <div className="py-6 text-center text-xs text-[#737373] dark:text-[#85858b]">
                 {t.cv.noNewSkills}
               </div>
             ) : (
@@ -596,13 +600,17 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                           setSelectedSkillsToAdd([...selectedSkillsToAdd, skill]);
                         }
                       }}
-                      className={`text-xs px-3 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
+                      className={`h-8 text-xs px-3 rounded-[8px] border transition-colors duration-150 inline-flex items-center gap-1.5 ${
                         isSelected
-                          ? "bg-indigo-600 text-white border-indigo-600 font-semibold"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                          ? "bg-[#0f766e] text-white border-[#0f766e] dark:bg-[#2dd4bf] dark:text-[#042f2e] dark:border-[#2dd4bf] font-medium"
+                          : "bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] border-black/[0.08] dark:border-white/[0.08]"
                       }`}
                     >
-                      <span>{isSelected ? "✓" : "+"}</span>
+                      {isSelected ? (
+                        <Check className="h-3 w-3 stroke-[1.5]" />
+                      ) : (
+                        <Plus className="h-3 w-3 stroke-[1.5]" />
+                      )}
                       <span>{skill}</span>
                     </button>
                   );
@@ -610,12 +618,11 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsSkillsModalOpen(false)}
-                className="text-xs"
               >
                 {t.common.cancel}
               </Button>
@@ -623,10 +630,12 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                 size="sm"
                 disabled={isExtractingSkills || selectedSkillsToAdd.length === 0}
                 onClick={handleApplyExtractedSkills}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span>{t.cv.addSelectedSkillsBtn} ({selectedSkillsToAdd.length})</span>
+                <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>
+                  {t.cv.addSelectedSkillsBtn}{" "}
+                  <span className="font-mono tabular-nums">({selectedSkillsToAdd.length})</span>
+                </span>
               </Button>
             </div>
           </div>
@@ -634,12 +643,12 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
       )}
 
       {/* Editor Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div className="flex flex-wrap gap-1.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
+        <div className="flex flex-wrap gap-1 text-xs">
           {[
             { id: "personal", label: t.cv.formTabs.personal, icon: User },
             { id: "experience", label: t.cv.formTabs.experience, icon: Briefcase },
-            { id: "skills", label: t.cv.formTabs.skills, icon: Sparkles },
+            { id: "skills", label: t.cv.formTabs.skills, icon: SlidersHorizontal },
             { id: "languages", label: t.cv.formTabs.languages, icon: Languages },
             { id: "education", label: t.cv.formTabs.education, icon: GraduationCap },
             { id: "gdpr", label: t.cv.formTabs.gdpr, icon: Shield },
@@ -650,20 +659,20 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
               size="sm"
               variant={activeTab === tab.id ? "default" : "ghost"}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className="h-8 px-2.5 text-xs gap-1.5"
+              className="h-8 px-3 text-xs gap-1.5"
             >
-              <tab.icon className="h-3.5 w-3.5" />
+              <tab.icon className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{tab.label}</span>
             </Button>
           ))}
         </div>
 
-        <Button
-          onClick={handleOpenSaveModal}
-          size="sm"
-          className="h-8 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
-        >
-          {saved ? <Check className="h-3.5 w-3.5" /> : <BookmarkPlus className="h-3.5 w-3.5" />}
+        <Button onClick={handleOpenSaveModal} size="sm" variant="accent">
+          {saved ? (
+            <Check className="h-3.5 w-3.5 stroke-[1.5]" />
+          ) : (
+            <BookmarkPlus className="h-3.5 w-3.5 stroke-[1.5]" />
+          )}
           <span>{saved ? t.cv.savedBtn : t.cv.saveBtn}</span>
         </Button>
       </div>
@@ -672,93 +681,93 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
       {activeTab === "personal" && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.fullName}
               </label>
               <Input
                 value={cvData.personal.fullName}
                 onChange={(e) => handlePersonalChange("fullName", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.title}
               </label>
               <Input
                 value={cvData.personal.title}
                 onChange={(e) => handlePersonalChange("title", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.email}
               </label>
               <Input
                 type="email"
                 value={cvData.personal.email}
                 onChange={(e) => handlePersonalChange("email", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.phone}
               </label>
               <Input
                 value={cvData.personal.phone || ""}
                 onChange={(e) => handlePersonalChange("phone", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.location}
               </label>
               <Input
                 value={cvData.personal.location || ""}
                 onChange={(e) => handlePersonalChange("location", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.linkedin}
               </label>
               <Input
                 value={cvData.personal.linkedinUrl || ""}
                 onChange={(e) => handlePersonalChange("linkedinUrl", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.github}
               </label>
               <Input
                 value={cvData.personal.githubUrl || ""}
                 onChange={(e) => handlePersonalChange("githubUrl", e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
           </div>
 
-          {/* Professional Summary with AI Modal & Large Comfortable Height */}
+          {/* Professional Summary */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.personal.summary}
               </label>
               <Button
@@ -766,17 +775,16 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                 size="sm"
                 variant="outline"
                 onClick={() => handleOpenSummaryAI()}
-                className="h-7 text-[11px] gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
               >
-                <Wand2 className="h-3 w-3" />
-                <span>✨ Optimize Summary with AI</span>
+                <FileText className="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Optimize summary</span>
               </Button>
             </div>
             <textarea
               rows={6}
               value={cvData.personal.summary || ""}
               onChange={(e) => handlePersonalChange("summary", e.target.value)}
-              className="w-full min-h-[150px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-3.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 placeholder:text-slate-400 dark:placeholder:text-slate-600 leading-relaxed font-sans"
+              className="w-full min-h-[152px] rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] leading-relaxed transition-colors duration-150"
               placeholder={t.cv.personal.summaryPlaceholder}
             />
           </div>
@@ -785,18 +793,13 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
 
       {/* Tab: Experience */}
       {activeTab === "experience" && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.experience.subtitle}
             </span>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleAddExperience}
-              className="h-8 bg-indigo-600 hover:bg-indigo-500 text-white text-xs gap-1.5"
-            >
-              <Plus className="h-3.5 w-3.5" />
+            <Button type="button" size="sm" onClick={handleAddExperience}>
+              <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.cv.experience.addExperience}</span>
             </Button>
           </div>
@@ -804,41 +807,41 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
           {cvData.experience.map((exp) => (
             <div
               key={exp.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3 relative"
+              className="rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-4 space-y-4 relative"
             >
               <button
                 type="button"
                 onClick={() => handleDeleteExperience(exp.id)}
-                className="absolute top-3 right-3 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 p-1 transition-colors"
+                className="absolute top-3 right-3 inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] transition-colors duration-150"
                 title="Delete company"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4 stroke-[1.5]" />
               </button>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-8">
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.experience.role}
                   </label>
                   <Input
                     value={exp.role}
                     onChange={(e) => handleUpdateExperience(exp.id, { role: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                    className="bg-white dark:bg-[#19191b] text-xs h-8"
                   />
                 </div>
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.experience.dates}
                   </label>
-                  <div className="flex gap-2 mt-1">
+                  <div className="flex gap-2">
                     <Input
-                      placeholder="Start Date"
+                      placeholder="Start date"
                       value={exp.startDate}
                       onChange={(e) => handleUpdateExperience(exp.id, { startDate: e.target.value })}
-                      className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8"
+                      className="bg-white dark:bg-[#19191b] text-xs h-8"
                     />
                     <Input
-                      placeholder="End Date / Present"
+                      placeholder="End date / Present"
                       value={exp.current ? "Present" : exp.endDate || ""}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -847,84 +850,88 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                           current: val.toLowerCase() === "present",
                         });
                       }}
-                      className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8"
+                      className="bg-white dark:bg-[#19191b] text-xs h-8"
                     />
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.experience.company}
                   </label>
                   <Input
                     value={exp.company}
                     onChange={(e) => handleUpdateExperience(exp.id, { company: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                    className="bg-white dark:bg-[#19191b] text-xs h-8"
                   />
                 </div>
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.experience.location}
                   </label>
                   <Input
                     value={exp.location || ""}
                     onChange={(e) => handleUpdateExperience(exp.id, { location: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                    className="bg-white dark:bg-[#19191b] text-xs h-8"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                   {t.cv.experience.companyDescription}
                 </label>
                 <Input
                   value={exp.companyDescription || ""}
                   placeholder={t.cv.experience.companyDescPlaceholder}
                   onChange={(e) => handleUpdateExperience(exp.id, { companyDescription: e.target.value })}
-                  className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                  className="bg-white dark:bg-[#19191b] text-xs h-8"
                 />
               </div>
 
               {/* Projects List under this company */}
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="text-xs font-medium text-[#171717] dark:text-[#ededed]">
                     {t.cv.experience.projectsTitle}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleAddProjectToExperience(exp.id)}
-                    className="text-[11px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1 font-medium"
+                    className="text-xs text-[#0f766e] dark:text-[#2dd4bf] hover:underline flex items-center gap-1 font-medium"
                   >
-                    <Plus className="h-3 w-3" /> {t.cv.experience.addProject}
+                    <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>{t.cv.experience.addProject}</span>
                   </button>
                 </div>
 
                 {exp.projects?.map((proj, pIdx) => (
-                  <div key={pIdx} className="rounded-lg bg-white dark:bg-slate-900/90 p-3.5 border border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                  <div
+                    key={pIdx}
+                    className="rounded-[8px] bg-white dark:bg-[#19191b] p-4 border border-black/[0.08] dark:border-white/[0.08] space-y-3"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <Input
                         value={proj.name}
                         placeholder={t.cv.experience.projectNamePlaceholder}
                         onChange={(e) => handleUpdateProjectName(exp.id, pIdx, e.target.value)}
-                        className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-7 font-medium flex-1"
+                        className="text-xs h-8 font-medium flex-1"
                       />
                       <button
                         type="button"
                         onClick={() => handleDeleteProjectFromExperience(exp.id, pIdx)}
-                        className="text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 p-1 shrink-0 transition-colors"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] shrink-0 transition-colors duration-150"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5 stroke-[1.5]" />
                       </button>
                     </div>
 
-                    {/* Bullet points with large comfortable height and AI XYZ Formula Enhancer */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    {/* Bullet points with XYZ Formula Enhancer */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs text-[#525252] dark:text-[#a1a1a6] font-medium">
                           {t.cv.experience.bulletsLabel}
                         </label>
                         <Button
@@ -932,10 +939,10 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                           size="sm"
                           variant="ghost"
                           onClick={() => handleOpenBulletsAI(exp.id, pIdx)}
-                          className="h-6 text-[10px] gap-1 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 px-2 font-medium"
+                          className="h-7 px-2 text-xs gap-1.5"
                         >
-                          <Wand2 className="h-2.5 w-2.5" />
-                          <span>✨ Enhance with XYZ Formula (AI)</span>
+                          <FileText className="h-3.5 w-3.5 stroke-[1.5]" />
+                          <span>Refine with XYZ formula</span>
                         </Button>
                       </div>
                       <textarea
@@ -943,7 +950,7 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
                         value={proj.highlights?.join("\n") || ""}
                         onChange={(e) => handleUpdateProjectHighlights(exp.id, pIdx, e.target.value)}
                         placeholder={t.cv.experience.bulletsPlaceholder}
-                        className="w-full min-h-[150px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono leading-relaxed"
+                        className="w-full min-h-[152px] rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-[#f4f4f5] dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] font-mono leading-relaxed transition-colors duration-150"
                       />
                     </div>
                   </div>

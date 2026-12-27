@@ -4,7 +4,7 @@ import * as React from "react";
 import {
   X,
   Link as LinkIcon,
-  Sparkles,
+  ArrowRight,
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,30 +64,31 @@ export function JobUrlImportDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in-0">
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-md rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
           <div className="flex items-center gap-2">
-            <LinkIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <LinkIcon className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+            <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
               {t.integrations.importJobUrl}
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
           {t.integrations.importJobUrlDesc}
         </p>
 
         <form onSubmit={handleParseAndImport} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
               Job URL (LinkedIn / Indeed / Glassdoor) *
             </label>
             <Input
@@ -96,41 +97,30 @@ export function JobUrlImportDialog({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://www.linkedin.com/jobs/view/..."
-              className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+              className="text-xs"
               autoFocus
             />
           </div>
 
           {error && (
-            <div className="text-red-700 dark:text-red-400 text-xs bg-red-50 dark:bg-red-950/30 p-3 rounded-lg border border-red-200 dark:border-red-500/30">
+            <div className="rounded-[8px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-3 text-xs text-[#dc2626] dark:text-[#e5484d]">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="text-xs"
-            >
+          <div className="flex justify-end gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
               {t.common.cancel}
             </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isParsing}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
-            >
+            <Button type="submit" size="sm" disabled={isParsing}>
               {isParsing ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 stroke-[1.5] animate-spin" />
                   <span>{t.integrations.parsingUrl}</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
                   <span>{t.integrations.parseUrlBtn}</span>
                 </>
               )}

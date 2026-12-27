@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
-  Sparkles,
   Search,
   FileText,
   MessageSquare,
   X,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,7 +45,7 @@ export default function JobApplicantsPage() {
   const [selectedApplicant, setSelectedApplicant] =
     React.useState<JobApplicant | null>(null);
   const [loading, setLoading] = React.useState(true);
-  const [jobTitle, setJobTitle] = React.useState("Loading...");
+  const [jobTitle, setJobTitle] = React.useState("Loading");
   const supabase = React.useMemo(() => createClient(), []);
 
   React.useEffect(() => {
@@ -66,7 +66,7 @@ export default function JobApplicantsPage() {
         .single();
 
       if (jobError || !jobData) {
-        setJobTitle("Access Denied or Job Not Found");
+        setJobTitle("Access denied or job not found");
         setLoading(false);
         return;
       }
@@ -132,32 +132,32 @@ export default function JobApplicantsPage() {
     loadData();
   }, [params.id, supabase]);
 
-  const pipelineStages: { id: ApplicantStage; title: string; color: string }[] =
+  const pipelineStages: { id: ApplicantStage; title: string; dotColor: string }[] =
     [
       {
         id: "applied",
         title: t.recruiter.stages.new,
-        color: "border-blue-500/40",
+        dotColor: "bg-[#737373] dark:bg-[#85858b]",
       },
       {
         id: "phone_screen",
         title: t.recruiter.stages.reviewed,
-        color: "border-purple-500/40",
+        dotColor: "bg-[#525252] dark:bg-[#a1a1a6]",
       },
       {
         id: "interview",
         title: t.recruiter.stages.interview,
-        color: "border-indigo-500/40",
+        dotColor: "bg-[#0f766e] dark:bg-[#2dd4bf]",
       },
       {
         id: "offer",
         title: t.recruiter.stages.offer,
-        color: "border-emerald-500/40",
+        dotColor: "bg-[#15803d] dark:bg-[#4cc38a]",
       },
       {
         id: "rejected",
         title: t.recruiter.stages.rejected,
-        color: "border-slate-300 dark:border-slate-800",
+        dotColor: "bg-[#dc2626] dark:bg-[#e5484d]",
       },
     ];
 
@@ -195,7 +195,7 @@ export default function JobApplicantsPage() {
   if (loading) {
     return (
       <div className="flex h-[400px] w-full items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-purple-600 border-t-transparent" />
+        <Loader2 className="h-6 w-6 animate-spin stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
       </div>
     );
   }
@@ -203,34 +203,39 @@ export default function JobApplicantsPage() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2">
           <Link
             href="/recruiter/jobs"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525252] hover:text-[#171717] dark:text-[#a1a1a6] dark:hover:text-[#ededed] transition-colors duration-150"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>← {t.recruiter.backToJobs}</span>
+            <ArrowLeft className="h-3.5 w-3.5 stroke-[1.5]" />
+            <span>{t.recruiter.backToJobs}</span>
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {jobTitle}
-            <Badge variant="purple" className="text-xs">
-              {t.recruiter.atsPipeline}
-            </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {applicants.length} {t.recruiter.applicantsSubtitle}
-          </p>
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+                {jobTitle}
+              </h1>
+              <Badge variant="secondary">
+                {t.recruiter.atsPipeline}
+              </Badge>
+            </div>
+            <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
+              <span className="font-mono tabular-nums">{applicants.length}</span>{" "}
+              {t.recruiter.applicantsSubtitle}
+            </p>
+          </div>
         </div>
 
         <div className="relative w-full max-w-xs">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
           <Input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.common.searchPlaceholder}
-            className="pl-8 text-xs bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+            className="pl-9"
           />
         </div>
       </div>
@@ -245,30 +250,33 @@ export default function JobApplicantsPage() {
           return (
             <div
               key={stage.id}
-              className="flex flex-col rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-950/50 p-3 min-w-[270px] max-w-[290px] flex-1 backdrop-blur-sm shadow-xs"
+              className="flex flex-1 min-w-[272px] max-w-[296px] flex-col rounded-[12px] border border-black/[0.08] bg-[#f4f4f5] p-3 dark:border-white/[0.08] dark:bg-[#0f0f10]"
             >
               {/* Stage Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800/60">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {stage.title}
-                </span>
-                <span className="rounded-full bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-2 py-0.2 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+              <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${stage.dotColor}`} />
+                  <span className="text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                    {stage.title}
+                  </span>
+                </div>
+                <span className="rounded-[6px] border border-black/[0.08] bg-white px-2 py-0.5 font-mono text-xs tabular-nums text-[#525252] dark:border-white/[0.08] dark:bg-[#19191b] dark:text-[#a1a1a6]">
                   {stageApplicants.length}
                 </span>
               </div>
 
               {/* Cards */}
-              <div className="mt-3 flex-1 space-y-2.5 min-h-[120px]">
+              <div className="mt-3 flex-1 space-y-2 min-h-[120px]">
                 {stageApplicants.map((app) => (
                   <Card
                     key={app.id}
                     onClick={() => setSelectedApplicant(app)}
-                    className="cursor-pointer border-slate-200 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 p-3.5 space-y-2.5 hover:border-purple-500/50 hover:shadow-md transition-all shadow-xs"
+                    className="cursor-pointer rounded-[8px] p-3 space-y-3 transition-colors duration-150 hover:border-[#0f766e]/40 dark:hover:border-[#2dd4bf]/40"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Avatar className="h-7 w-7 border border-indigo-200 dark:border-slate-700">
-                          <AvatarFallback className="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-[10px]">
+                        <Avatar className="h-8 w-8 border border-black/[0.08] dark:border-white/[0.08]">
+                          <AvatarFallback className="bg-[#f4f4f5] text-xs font-medium text-[#171717] dark:bg-[#232325] dark:text-[#ededed]">
                             {app.name
                               .split(" ")
                               .map((n) => n[0])
@@ -276,37 +284,41 @@ export default function JobApplicantsPage() {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
+                          <h4 className="text-xs font-medium leading-snug text-[#171717] dark:text-[#ededed]">
                             {app.name}
                           </h4>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] block">
+                          <span className="block max-w-[128px] truncate text-xs text-[#525252] dark:text-[#a1a1a6]">
                             {app.currentRole}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-1.5 py-0.2 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        <span>{app.matchScore}%</span>
+                      <div className="shrink-0 rounded-[6px] border border-[#0f766e]/25 bg-[#0f766e]/10 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#0f766e] dark:border-[#2dd4bf]/25 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]">
+                        {app.matchScore}%
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-1">
-                      {app.skills.slice(0, 3).map((s, idx) => (
-                        <span
-                          key={idx}
-                          className="rounded bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 px-1.5 py-0.2 text-[9px] text-slate-700 dark:text-slate-300 font-medium"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                    {app.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {app.skills.slice(0, 3).map((s, idx) => (
+                          <span
+                            key={idx}
+                            className="rounded-[4px] border border-black/[0.08] bg-[#f4f4f5] px-1.5 py-0.5 text-[11px] text-[#525252] dark:border-white/[0.08] dark:bg-[#232325] dark:text-[#a1a1a6]"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
-                    <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-2 text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-between border-t border-black/[0.08] pt-2 text-[11px] text-[#737373] dark:border-white/[0.08] dark:text-[#85858b]">
                       <span>
-                        {t.recruiter.applied} {app.appliedDate}
+                        {t.recruiter.applied}{" "}
+                        <span className="font-mono tabular-nums">
+                          {app.appliedDate}
+                        </span>
                       </span>
-                      <span className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+                      <span className="font-medium text-[#0f766e] dark:text-[#2dd4bf]">
                         {t.recruiter.review}
                       </span>
                     </div>
@@ -314,7 +326,7 @@ export default function JobApplicantsPage() {
                 ))}
 
                 {stageApplicants.length === 0 && (
-                  <div className="flex h-20 items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-800/60 text-[11px] text-slate-400 dark:text-slate-600">
+                  <div className="flex h-20 items-center justify-center rounded-[8px] border border-dashed border-black/[0.10] text-xs text-[#737373] dark:border-white/[0.10] dark:text-[#85858b]">
                     {t.recruiter.noCandidates}
                   </div>
                 )}
@@ -326,30 +338,32 @@ export default function JobApplicantsPage() {
 
       {/* Candidate Inspector Modal */}
       {selectedApplicant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in-0">
-          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-[16px] border border-black/[0.08] bg-white p-6 text-[#171717] shadow-xl space-y-5 dark:border-white/[0.08] dark:bg-[#19191b] dark:text-[#ededed]">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div className="flex items-start justify-between border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-3">
-                <Avatar className="h-12 w-12 border border-purple-500/30">
-                  <AvatarFallback className="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-sm">
+                <Avatar className="h-11 w-11 border border-black/[0.08] dark:border-white/[0.08]">
+                  <AvatarFallback className="bg-[#f4f4f5] text-sm font-medium text-[#171717] dark:bg-[#232325] dark:text-[#ededed]">
                     {selectedApplicant.name
                       .split(" ")
                       .map((n) => n[0])
                       .join("")}
                   </AvatarFallback>
                 </Avatar>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    {selectedApplicant.name}
-                    <Badge variant="success" className="text-[10px]">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                      {selectedApplicant.name}
+                    </h3>
+                    <Badge variant="accent" className="font-mono tabular-nums">
                       {selectedApplicant.matchScore}% {t.recruiter.matchScore}
                     </Badge>
-                  </h3>
-                  <p className="text-xs text-purple-600 dark:text-purple-300 font-medium">
+                  </div>
+                  <p className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {selectedApplicant.currentRole}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#737373] dark:text-[#85858b]">
                     {selectedApplicant.email}
                   </p>
                 </div>
@@ -357,26 +371,26 @@ export default function JobApplicantsPage() {
 
               <button
                 onClick={() => setSelectedApplicant(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             {/* Quick Move Stage Bar */}
-            <div className="space-y-1.5 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+            <div className="space-y-2 rounded-[12px] border border-black/[0.08] bg-[#f4f4f5] p-4 dark:border-white/[0.08] dark:bg-[#0f0f10]">
+              <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.recruiter.updatePipelineStage}
               </label>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {pipelineStages.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => moveStage(selectedApplicant.id, s.id)}
-                    className={`rounded-lg py-1.5 px-2 text-[10px] font-bold capitalize transition-all ${
+                    className={`h-8 rounded-[8px] px-2 text-xs font-medium capitalize transition-colors duration-150 ${
                       selectedApplicant.stage === s.id
-                        ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
-                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
+                        ? "bg-[#0f766e] text-white dark:bg-[#2dd4bf] dark:text-[#042f2e]"
+                        : "border border-black/[0.08] bg-white text-[#525252] hover:bg-[#e4e4e7] hover:text-[#171717] dark:border-white/[0.08] dark:bg-[#19191b] dark:text-[#a1a1a6] dark:hover:bg-[#232325] dark:hover:text-[#ededed]"
                     }`}
                   >
                     {s.title.split(" ")[0]}
@@ -386,21 +400,21 @@ export default function JobApplicantsPage() {
             </div>
 
             {/* Cover Letter / Pitch */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                {t.recruiter.coverLetterTitle}
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                <FileText className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{t.recruiter.coverLetterTitle}</span>
               </label>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
+              <div className="rounded-[8px] border border-black/[0.08] bg-[#f4f4f5] p-4 text-xs leading-relaxed text-[#171717] dark:border-white/[0.08] dark:bg-[#0f0f10] dark:text-[#ededed]">
                 {selectedApplicant.coverLetterSnippet}
               </div>
             </div>
 
             {/* Recruiter Private Notes */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <MessageSquare className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                {t.recruiter.notesTitle}
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                <MessageSquare className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{t.recruiter.notesTitle}</span>
               </label>
               <textarea
                 rows={3}
@@ -420,17 +434,16 @@ export default function JobApplicantsPage() {
                   );
                 }}
                 placeholder={t.recruiter.notesPlaceholder}
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-purple-500 leading-relaxed"
+                className="w-full rounded-[8px] border border-black/[0.10] bg-white p-3 text-xs leading-relaxed text-[#171717] placeholder:text-[#737373] transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:border-white/[0.10] dark:bg-[#232325] dark:text-[#ededed] dark:placeholder:text-[#85858b] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
               />
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3">
+            <div className="flex items-center justify-between border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setSelectedApplicant(null)}
-                className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
               >
                 {t.common.close}
               </Button>
@@ -451,8 +464,8 @@ export default function JobApplicantsPage() {
                   }
                   setSelectedApplicant(null);
                 }}
+                variant="default"
                 size="sm"
-                className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-xs"
               >
                 {t.recruiter.saveAndClose}
               </Button>

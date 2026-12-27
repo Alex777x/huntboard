@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { QueryProvider } from "@/components/providers/QueryProvider";
@@ -9,10 +10,24 @@ import { OfflineIndicator } from "@/components/pwa/OfflineIndicator";
 import { InstallPromptBanner } from "@/components/pwa/InstallPromptBanner";
 import "./globals.css";
 
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#141415" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -21,9 +36,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "HuntBoard — AI-First Job Search Management Platform",
+  title: "HuntBoard — Engineering Hiring & Application Workbench",
   description:
-    "Track your applications, optimize your CV with AI, analyze your ATS score, and find your dream job faster with HuntBoard.",
+    "Track engineering applications, audit ATS resume parseability, and receive direct invitations from domain-verified hiring teams.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -41,10 +56,14 @@ export default async function RootLayout({
   const locale = rawLocale === "ru" || rawLocale === "pl" ? rawLocale : "en";
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
       <body
         suppressHydrationWarning
-        className="bg-background text-foreground antialiased selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-200"
+        className="bg-background text-foreground font-sans antialiased selection:bg-[#0f766e]/20 dark:selection:bg-[#2dd4bf]/20 selection:text-foreground transition-colors duration-150"
       >
         <ThemeProvider
           attribute="class"

@@ -7,6 +7,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { KanbanCard } from "@/components/applications/KanbanCard";
 import { Application, ApplicationStatus } from "@/types/database";
@@ -19,6 +20,16 @@ interface KanbanColumnProps {
   onAddClick?: (status: ApplicationStatus) => void;
   onAddCard?: (status: ApplicationStatus) => void;
   onEditCard?: (app: Application) => void;
+}
+
+function getColumnDotClass(status: ApplicationStatus): string {
+  if (status === "offer") {
+    return "bg-[#15803d] dark:bg-[#4cc38a]";
+  }
+  if (status === "interview") {
+    return "bg-[#0f766e] dark:bg-[#2dd4bf]";
+  }
+  return "bg-[#737373] dark:bg-[#85858b]";
 }
 
 export const KanbanColumn = React.memo(function KanbanColumn({
@@ -39,19 +50,24 @@ export const KanbanColumn = React.memo(function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col rounded-xl border p-3 min-w-[270px] max-w-[300px] flex-1 backdrop-blur-sm transition-colors duration-150 ${
+      className={cn(
+        "flex flex-col rounded-[14px] border p-3 min-w-[272px] max-w-[304px] flex-1 transition-colors duration-150",
         isOver
-          ? "border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 ring-1 ring-indigo-500/40"
-          : "border-slate-200 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-950/50"
-      }`}
+          ? "border-[#0f766e] bg-[#0f766e]/[0.06] ring-1 ring-[#0f766e]/30 dark:border-[#2dd4bf] dark:bg-[#2dd4bf]/[0.06] dark:ring-[#2dd4bf]/30"
+          : "border-black/[0.08] bg-[#f4f4f5] dark:border-white/[0.08] dark:bg-[#0f0f10]"
+      )}
     >
       {/* Column Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800/60">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+      <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={cn("h-2 w-2 shrink-0 rounded-full", getColumnDotClass(id))}
+            aria-hidden="true"
+          />
+          <span className="truncate text-xs font-medium text-[#171717] dark:text-[#ededed]">
             {title}
           </span>
-          <span className="rounded-full bg-slate-200 dark:bg-slate-800/80 px-2 py-0.2 text-[10px] font-bold text-slate-600 dark:text-slate-400">
+          <span className="shrink-0 rounded-[4px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] px-1.5 py-0.5 font-mono text-[11px] font-normal tabular-nums text-[#737373] dark:text-[#85858b]">
             {applications.length}
           </span>
         </div>
@@ -59,14 +75,14 @@ export const KanbanColumn = React.memo(function KanbanColumn({
           variant="ghost"
           size="icon"
           onClick={handleAdd}
-          className="h-6 w-6 text-slate-400 hover:text-slate-900 dark:hover:text-white"
+          className="h-7 w-7 text-[#737373] hover:text-[#171717] dark:text-[#85858b] dark:hover:text-[#ededed]"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4 stroke-[1.5]" />
         </Button>
       </div>
 
       {/* Cards Container */}
-      <div className="mt-3 flex-1 space-y-2.5 min-h-[160px]">
+      <div className="mt-3 flex-1 space-y-2 min-h-[160px]">
         <SortableContext
           items={applications.map((a) => a.id)}
           strategy={verticalListSortingStrategy}
@@ -83,7 +99,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({
         {applications.length === 0 && (
           <div
             onClick={handleAdd}
-            className="flex h-24 cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-800/80 text-[11px] text-slate-400 dark:text-slate-600 hover:border-slate-400 dark:hover:border-slate-700 hover:text-slate-600 dark:hover:text-slate-400 transition-colors"
+            className="flex h-24 cursor-pointer items-center justify-center rounded-[8px] border border-dashed border-black/[0.10] dark:border-white/[0.10] text-xs text-[#737373] dark:text-[#85858b] hover:border-black/[0.20] dark:hover:border-white/[0.20] hover:bg-white/60 dark:hover:bg-[#19191b]/60 hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150"
           >
             {t.common.newApplication}
           </div>

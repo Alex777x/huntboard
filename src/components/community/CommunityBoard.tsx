@@ -49,11 +49,11 @@ export function CommunityBoard({
   React.useEffect(() => {
     async function fetchData() {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user) {
         return;
       }
-      
+
       const { data, error } = await supabase
         .from("community_posts")
         .select(`
@@ -62,7 +62,7 @@ export function CommunityBoard({
         `)
         .order("created_at", { ascending: false })
         .limit(50);
-        
+
       if (data && !error) {
         setPosts(data.map((d: any) => ({
           id: d.id,
@@ -144,7 +144,7 @@ export function CommunityBoard({
           .upsert({
             post_id: postId,
             user_id: user.id,
-            is_upvote: finalUserVote === "up"
+            is_upvote: finalUserVote === "up",
           }, { onConflict: "post_id,user_id" });
         if (error) {
           console.error("Failed to vote:", error);
@@ -156,7 +156,7 @@ export function CommunityBoard({
 
   const handleSaveToKanban = async (post: CommunityJobPost) => {
     setSavedPosts((prev) => ({ ...prev, [post.id]: true }));
-    setToastMessage(`✓ "${post.jobTitle}" at ${post.companyName} added to your personal Kanban board!`);
+    setToastMessage(`"${post.jobTitle}" at ${post.companyName} added to your Kanban board`);
     setTimeout(() => setToastMessage(""), 4000);
 
     const { data: { user } } = await supabase.auth.getUser();
@@ -236,18 +236,18 @@ export function CommunityBoard({
 
   const handleReportSubmit = async (reason: string) => {
     if (!reportingPost) return;
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       await supabase.from("community_reports").insert({
         post_id: reportingPost.id,
         reporter_id: user.id,
         reason,
-        status: "pending"
+        status: "pending",
       });
     }
     setReportingPost(null);
-    setToastMessage("Report submitted successfully.");
+    setToastMessage("Report submitted");
     setTimeout(() => setToastMessage(""), 3000);
   };
 
@@ -267,75 +267,74 @@ export function CommunityBoard({
   return (
     <div className="w-full space-y-6">
       {toastMessage && (
-        <div className="fixed bottom-4 right-4 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2">
-          <Check className="h-4 w-4 text-emerald-400" />
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-[10px] border border-black/[0.08] dark:border-white/[0.10] bg-[#171717] dark:bg-[#232325] px-4 py-2.5 text-xs text-[#fafafa] dark:text-[#ededed] shadow-lg">
+          <Check className="h-4 w-4 stroke-[1.5] text-[#4cc38a]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.community.title}
-            <Badge variant="purple" className="text-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-[28px] leading-[1.15] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
+              {t.community.title}
+            </h1>
+            <Badge variant="secondary">
               {isRecruiterMode ? t.community.employerCommunity : t.community.socialHub}
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.community.subtitle}
           </p>
         </div>
 
-        <Button
-          onClick={() => setIsNewPostOpen(true)}
-          size="sm"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/25"
-        >
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => setIsNewPostOpen(true)}>
+          <Plus className="h-4 w-4 stroke-[1.5]" />
           <span>{t.community.postJob}</span>
         </Button>
       </div>
 
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 p-3.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 animate-in fade-in-0">
+        <div className="rounded-[12px] border border-[#16a34a]/25 bg-[#16a34a]/10 p-4 text-xs font-medium text-[#15803d] dark:text-[#4cc38a] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Check className="h-4 w-4 stroke-[1.5]" />
             <span>{toastMessage}</span>
           </div>
           <Link href={isRecruiterMode ? "/recruiter/jobs" : "/applications"}>
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-7 gap-1">
+            <Button size="sm" variant="secondary">
               <span>{isRecruiterMode ? t.nav.hiringPipeline : t.nav.applications}</span>
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
             </Button>
           </Link>
         </div>
       )}
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#19191b] p-4 rounded-[12px] border border-black/[0.08] dark:border-white/[0.08]">
         <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 stroke-[1.5] -translate-y-1/2 text-[#737373] dark:text-[#85858b]" />
           <Input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.community.searchPlaceholder}
-            className="pl-8 text-xs bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+            className="pl-9 text-xs"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setFilterVerifiedOnly(!filterVerifiedOnly)}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+            className={`inline-flex h-9 items-center gap-2 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-150 ${
               filterVerifiedOnly
-                ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-                : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "border-[#0f766e]/35 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/35 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                : "border-black/[0.10] dark:border-white/[0.10] bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]"
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <ShieldCheck className="h-4 w-4 stroke-[1.5]" />
             <span>{t.community.verifiedOnly}</span>
           </button>
         </div>
@@ -346,64 +345,66 @@ export function CommunityBoard({
         {filteredPosts.map((post) => (
           <Card
             key={post.id}
-            className="border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-5 space-y-4 hover:border-indigo-500/40 transition-all flex flex-col md:flex-row gap-5 shadow-xs"
+            className="p-5 flex flex-col md:flex-row gap-5 transition-colors duration-150 hover:border-black/[0.14] dark:hover:border-white/[0.14]"
           >
             {/* Left: Upvote/Downvote Column */}
-            <div className="flex md:flex-col items-center justify-center gap-1 bg-slate-50 dark:bg-slate-950/80 p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 shrink-0 h-fit md:min-w-[54px]">
+            <div className="flex md:flex-col items-center justify-center gap-1 bg-[#f4f4f5] dark:bg-[#232325] p-2 rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] shrink-0 h-fit md:min-w-[52px]">
               <button
+                type="button"
                 onClick={() => handleVote(post.id, "up")}
-                className={`p-1.5 rounded-lg transition-colors ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-[6px] transition-colors duration-150 ${
                   post.userVote === "up"
-                    ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                    : "text-slate-400 dark:text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400"
+                    ? "bg-[#16a34a]/15 text-[#15803d] dark:text-[#4cc38a]"
+                    : "text-[#737373] dark:text-[#85858b] hover:bg-[#e4e4e7] dark:hover:bg-[#2c2c2f] hover:text-[#171717] dark:hover:text-[#ededed]"
                 }`}
               >
-                <ArrowBigUp className="h-5 w-5" />
+                <ArrowBigUp className="h-4 w-4 stroke-[1.5]" />
               </button>
-              <span className="text-xs font-extrabold text-slate-900 dark:text-white px-1">
+              <span className="font-mono tabular-nums text-xs font-medium text-[#171717] dark:text-[#ededed] px-1">
                 {post.upvotes - post.downvotes}
               </span>
               <button
+                type="button"
                 onClick={() => handleVote(post.id, "down")}
-                className={`p-1.5 rounded-lg transition-colors ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-[6px] transition-colors duration-150 ${
                   post.userVote === "down"
-                    ? "bg-red-500/20 text-red-600 dark:text-red-400"
-                    : "text-slate-400 dark:text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400"
+                    ? "bg-[#dc2626]/15 text-[#dc2626] dark:text-[#e5484d]"
+                    : "text-[#737373] dark:text-[#85858b] hover:bg-[#e4e4e7] dark:hover:bg-[#2c2c2f] hover:text-[#171717] dark:hover:text-[#ededed]"
                 }`}
               >
-                <ArrowBigDown className="h-5 w-5" />
+                <ArrowBigDown className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             {/* Right: Post Content */}
             <div className="flex-1 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-xs font-medium text-[#0f766e] dark:text-[#2dd4bf]">
                       {post.companyName}
                     </span>
                     {post.isVerifiedRecruiter && (
-                      <Badge variant="success" className="text-[10px] gap-1 px-1.5 py-0">
-                        <ShieldCheck className="h-3 w-3" />
-                        {t.community.verifiedEmployer}
+                      <Badge variant="accent" className="gap-1">
+                        <ShieldCheck className="h-3 w-3 stroke-[1.5]" />
+                        <span>{t.community.verifiedEmployer}</span>
                       </Badge>
                     )}
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
-                      • {fmt.formatRelativeTime(post.postedDate)} {t.community.by} {post.authorName}
+                    <span className="text-xs text-[#737373] dark:text-[#85858b]">
+                      · <span className="font-mono tabular-nums">{fmt.formatRelativeTime(post.postedDate)}</span> {t.community.by} {post.authorName}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5 flex items-center gap-2">
-                    {post.jobTitle}
+                  <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed] mt-1 flex items-center gap-2">
+                    <span>{post.jobTitle}</span>
                     {post.jobUrl && (
                       <a
                         href={safeHref(post.jobUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                        className="text-[#737373] dark:text-[#85858b] hover:text-[#0f766e] dark:hover:text-[#2dd4bf] transition-colors duration-150"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-3.5 w-3.5 stroke-[1.5]" />
                       </a>
                     )}
                   </h3>
@@ -413,45 +414,44 @@ export function CommunityBoard({
                   <Button
                     onClick={() => handleSaveToKanban(post)}
                     size="sm"
-                    className={`text-xs font-semibold gap-1.5 h-8 ${
-                      savedPosts[post.id]
-                        ? "bg-emerald-600 text-white"
-                        : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs"
-                    }`}
+                    variant={savedPosts[post.id] ? "secondary" : "default"}
                   >
-                    {savedPosts[post.id] ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+                    {savedPosts[post.id] ? (
+                      <Check className="h-3.5 w-3.5 stroke-[1.5] text-[#15803d] dark:text-[#4cc38a]" />
+                    ) : (
+                      <Bookmark className="h-3.5 w-3.5 stroke-[1.5]" />
+                    )}
                     <span>{savedPosts[post.id] ? t.common.savedToKanban : t.common.saveToKanban}</span>
                   </Button>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-950/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800/60 font-sans">
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed bg-[#f4f4f5] dark:bg-[#232325] p-3 rounded-[8px] border border-black/[0.06] dark:border-white/[0.06]">
                 {post.description}
               </p>
 
               {/* Tags & Actions */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
-                    <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500" />
-                    {post.location} ({post.workFormat})
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#737373] dark:text-[#85858b] flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>
+                      {post.location} ({post.workFormat})
+                    </span>
                   </span>
                   {post.tags.map((tag, idx) => (
-                    <Badge
-                      key={idx}
-                      variant="secondary"
-                      className="text-[10px] bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                    >
+                    <Badge key={idx} variant="secondary">
                       {tag}
                     </Badge>
                   ))}
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setReportingPost(post)}
-                  className="text-[11px] text-slate-400 hover:text-red-500 flex items-center gap-1 transition-colors"
+                  className="text-xs text-[#737373] dark:text-[#85858b] hover:text-[#dc2626] dark:hover:text-[#e5484d] flex items-center gap-1 transition-colors duration-150"
                 >
-                  <Flag className="h-3 w-3" />
+                  <Flag className="h-3.5 w-3.5 stroke-[1.5]" />
                   <span>{t.community.report}</span>
                 </button>
               </div>

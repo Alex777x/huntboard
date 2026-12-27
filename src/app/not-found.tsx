@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Home, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DossierMark } from "@/components/layout/Sidebar";
 import { useI18n } from "@/components/providers/I18nProvider";
 
 export default function NotFound() {
@@ -12,11 +13,11 @@ export default function NotFound() {
   const text = {
     en: {
       code: "404",
-      title: "Page Not Found",
+      title: "Page not found",
       description:
         "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.",
-      home: "Return to Dashboard",
-      search: "Browse Community Jobs",
+      home: "Return to dashboard",
+      search: "Browse community jobs",
     },
     ru: {
       code: "404",
@@ -36,51 +37,50 @@ export default function NotFound() {
     },
   }[locale] || {
     code: "404",
-    title: "Page Not Found",
+    title: "Page not found",
     description: "The page you are looking for does not exist.",
-    home: "Return to Dashboard",
-    search: "Browse Community Jobs",
+    home: "Return to dashboard",
+    search: "Browse community jobs",
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full text-center space-y-6">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 shadow-inner">
-          <span className="text-3xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
+    <div className="min-h-[80vh] flex items-center justify-center bg-[#fafafa] dark:bg-[#141415] p-6">
+      <div className="max-w-md w-full rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 space-y-6">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <DossierMark />
+            <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+              HuntBoard
+            </span>
+          </Link>
+          <span className="rounded-[6px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-[#525252] dark:text-[#a1a1a6]">
             {text.code}
           </span>
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-[22px] leading-[1.2] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
             {text.title}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6] leading-relaxed">
             {text.description}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link href="/dashboard" className="w-full sm:w-auto">
-            <Button
-              size="sm"
-              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/20"
-            >
-              <Home className="h-4 w-4" />
+        <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+          <Button asChild className="w-full sm:w-auto">
+            <Link href="/dashboard">
+              <Home className="h-4 w-4 stroke-[1.5]" />
               <span>{text.home}</span>
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
-          <Link href="/community" className="w-full sm:w-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full text-xs border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 gap-1.5"
-            >
-              <Search className="h-4 w-4" />
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link href="/community">
+              <Search className="h-4 w-4 stroke-[1.5]" />
               <span>{text.search}</span>
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

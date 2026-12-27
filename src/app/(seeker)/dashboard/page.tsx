@@ -1,20 +1,15 @@
-
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
 import {
-  TrendingUp,
   Briefcase,
   Calendar,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Users2,
-  Zap,
   FileText,
   Globe,
-  Inbox
+  Inbox,
+  ChevronRight,
+  Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +17,14 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 import { Application } from "@/types/database";
+
+interface PendingInviteRow {
+  id: string;
+  recruiter_job_id?: {
+    company_name?: string | null;
+    title?: string | null;
+  } | null;
+}
 
 export default function SeekerDashboardPage() {
   const { t, fmt } = useI18n();
@@ -36,54 +39,81 @@ export default function SeekerDashboardPage() {
       applied: 0,
       phone_screen: 0,
       interview: 0,
-      offer: 0
+      offer: 0,
     },
     upcomingInterview: null as Application | null,
-    pendingInvite: null as any
+    pendingInvite: null as PendingInviteRow | null,
   });
 
   React.useEffect(() => {
     async function loadDashboard() {
       try {
         const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
         if (!user) {
           setLoading(false);
           return;
         }
 
         const [appsRes, tokensRes, invitesRes] = await Promise.all([
-          supabase.from("applications").select("id, status, next_interview_at, job_title, company_id, company_name, created_at").eq("profile_id", user.id).limit(200),
-          supabase.from("ai_token_balance").select("tokens_remaining").eq("profile_id", user.id).single(),
-          supabase.from("invites").select("*, recruiter_job_id(*)").eq("receiver_id", user.id).eq("status", "pending").limit(1)
+          supabase
+            .from("applications")
+            .select(
+              "id, status, next_interview_at, job_title, company_id, company_name, created_at"
+            )
+            .eq("profile_id", user.id)
+            .limit(200),
+          supabase
+            .from("ai_token_balance")
+            .select("tokens_remaining")
+            .eq("profile_id", user.id)
+            .single(),
+          supabase
+            .from("invites")
+            .select("*, recruiter_job_id(*)")
+            .eq("receiver_id", user.id)
+            .eq("status", "pending")
+            .limit(1),
         ]);
 
-        const apps: Application[] = appsRes.data || [];
-        const activeApps = apps.filter(a => !['rejected', 'withdrawn', 'no_response'].includes(a.status));
-        const offers = apps.filter(a => a.status === 'offer');
-        
-        const stages = { wishlist: 0, applied: 0, phone_screen: 0, interview: 0, offer: 0 };
-        apps.forEach(a => {
+        const apps: Application[] = (appsRes.data as Application[]) || [];
+        const activeApps = apps.filter(
+          (a) => !["rejected", "withdrawn", "no_response"].includes(a.status)
+        );
+        const offers = apps.filter((a) => a.status === "offer");
+
+        const stages = {
+          wishlist: 0,
+          applied: 0,
+          phone_screen: 0,
+          interview: 0,
+          offer: 0,
+        };
+        apps.forEach((a) => {
           if (stages[a.status as keyof typeof stages] !== undefined) {
             stages[a.status as keyof typeof stages]++;
           }
         });
 
-        const totalApplied = stages.applied + stages.phone_screen + stages.interview + stages.offer;
+        const totalApplied =
+          stages.applied + stages.phone_screen + stages.interview + stages.offer;
         const totalInterviews = stages.interview + stages.offer;
-        const interviewRate = totalApplied > 0 ? (totalInterviews / totalApplied) * 100 : 0;
+        const interviewRate =
+          totalApplied > 0 ? (totalInterviews / totalApplied) * 100 : 0;
 
-        const interviews = apps.filter(a => a.status === 'interview');
+        const interviews = apps.filter((a) => a.status === "interview");
 
         setStats({
           activeApplications: activeApps.length,
-          interviewRate: interviewRate,
+          interviewRate,
           offersReceived: offers.length,
           tokens: tokensRes.data?.tokens_remaining || 0,
           stages,
           upcomingInterview: interviews.length > 0 ? interviews[0] : null,
-          pendingInvite: invitesRes.data?.[0] || null
+          pendingInvite: (invitesRes.data?.[0] as PendingInviteRow) || null,
         });
       } catch (e) {
         console.error("Dashboard error:", e);
@@ -96,289 +126,338 @@ export default function SeekerDashboardPage() {
 
   const totalFunnel = Object.values(stats.stages).reduce((a, b) => a + b, 0);
 
+  // Neutral graphite steps for early stages; single signal accent for active conversion (Interview / Offer)
   const funnelStages = [
-    { stage: t.applications.stages.wishlist, count: stats.stages.wishlist, percentage: totalFunnel ? (stats.stages.wishlist / totalFunnel * 100) : 0, color: "bg-slate-500 dark:bg-slate-600" },
-    { stage: t.applications.stages.applied, count: stats.stages.applied, percentage: totalFunnel ? (stats.stages.applied / totalFunnel * 100) : 0, color: "bg-indigo-600" },
-    { stage: t.applications.stages.phone_screen, count: stats.stages.phone_screen, percentage: totalFunnel ? (stats.stages.phone_screen / totalFunnel * 100) : 0, color: "bg-purple-600" },
-    { stage: t.applications.stages.interview, count: stats.stages.interview, percentage: totalFunnel ? (stats.stages.interview / totalFunnel * 100) : 0, color: "bg-blue-500" },
-    { stage: t.applications.stages.offer, count: stats.stages.offer, percentage: totalFunnel ? (stats.stages.offer / totalFunnel * 100) : 0, color: "bg-emerald-500" },
+    {
+      stage: t.applications.stages.wishlist,
+      count: stats.stages.wishlist,
+      percentage: totalFunnel ? (stats.stages.wishlist / totalFunnel) * 100 : 0,
+      barClass: "bg-[#d4d4d8] dark:bg-[#343438]",
+      isSignal: false,
+    },
+    {
+      stage: t.applications.stages.applied,
+      count: stats.stages.applied,
+      percentage: totalFunnel ? (stats.stages.applied / totalFunnel) * 100 : 0,
+      barClass: "bg-[#a1a1aa] dark:bg-[#4a4a50]",
+      isSignal: false,
+    },
+    {
+      stage: t.applications.stages.phone_screen,
+      count: stats.stages.phone_screen,
+      percentage: totalFunnel ? (stats.stages.phone_screen / totalFunnel) * 100 : 0,
+      barClass: "bg-[#71717a] dark:bg-[#63636b]",
+      isSignal: false,
+    },
+    {
+      stage: t.applications.stages.interview,
+      count: stats.stages.interview,
+      percentage: totalFunnel ? (stats.stages.interview / totalFunnel) * 100 : 0,
+      barClass: "bg-[#0f766e] dark:bg-[#2dd4bf]",
+      isSignal: true,
+    },
+    {
+      stage: t.applications.stages.offer,
+      count: stats.stages.offer,
+      percentage: totalFunnel ? (stats.stages.offer / totalFunnel) * 100 : 0,
+      barClass: "bg-[#16a34a] dark:bg-[#4cc38a]",
+      isSignal: true,
+    },
+  ];
+
+  const quickLinks = [
+    {
+      href: "/applications",
+      icon: Briefcase,
+      title: t.dashboard.kanbanCardTitle,
+      subtitle: t.dashboard.kanbanCardSubtitle,
+    },
+    {
+      href: "/cv",
+      icon: FileText,
+      title: t.dashboard.cvCardTitle,
+      subtitle: t.dashboard.cvCardSubtitle,
+    },
+    {
+      href: "/community",
+      icon: Globe,
+      title: t.dashboard.communityCardTitle,
+      subtitle: t.dashboard.communityCardSubtitle,
+    },
   ];
 
   return (
     <div className="w-full space-y-6">
-      {/* 🌟 Prominent AI Job Search Assistant Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-50 via-purple-50 to-slate-50 dark:from-indigo-950/70 dark:via-purple-950/40 dark:to-slate-900/90 p-6 md:p-8 shadow-xl shadow-indigo-500/5 transition-all">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex items-center gap-2">
-              <Badge variant="purple" className="text-xs gap-1.5 px-2.5 py-0.5 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-400 animate-pulse" />
-                <span>{t.dashboard.heroBadge}</span>
-              </Badge>
-              {!loading && (
-                <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
-                  • {stats.tokens} {t.dashboard.tokensAvailable || "Tokens available"}
-                </span>
-              )}
-            </div>
-
-            <h2 className="text-xl md:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              {t.dashboard.heroTitle}
-            </h2>
-
-            <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {t.dashboard.heroDesc}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link href="/cv">
-                <Button
-                  size="sm"
-                  className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold gap-1.5 shadow-md shadow-indigo-600/30"
-                >
-                  <Zap className="h-3.5 w-3.5" />
-                  <span>{t.dashboard.heroBtn1}</span>
-                </Button>
-              </Link>
-
-              <Link href="/calendar">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-950/60 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white"
-                >
-                  <Calendar className="h-3.5 w-3.5 mr-1" />
-                  <span>{t.dashboard.heroBtn2}</span>
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Header Info */}
+      {/* Page Header — context title, no greeting emoji */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.dashboard.welcome} 👋
+        <div className="space-y-1">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+            {t.dashboard.welcome}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.dashboard.subtitle}
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <Link href="/cv">
+            <Button variant="secondary" size="default">
+              <span>{t.dashboard.heroBtn1}</span>
+            </Button>
+          </Link>
           <Link href="/applications">
-            <Button
-              size="sm"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/20"
-            >
-              <Briefcase className="h-4 w-4" />
+            <Button size="default">
               <span>{t.applications.kanbanView}</span>
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* Top Stat Cards */}
+      {/* Stat Cards — numbers only, uniform padding, sentence case, tabular figures */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-2 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold uppercase tracking-wider">{t.dashboard.activeApplications}</span>
-            <Briefcase className="h-4 w-4 text-indigo-500" />
+        <Card className="p-5 flex flex-col justify-between gap-3">
+          <span className="text-[13px] text-[#525252] dark:text-[#a1a1a6]">
+            {t.dashboard.activeApplications}
+          </span>
+          <div className="font-mono text-[30px] font-medium leading-none tabular-nums text-[#171717] dark:text-[#ededed]">
+            {loading ? "—" : stats.activeApplications}
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {loading ? "-" : stats.activeApplications}
-          </div>
+          <span className="font-mono text-xs tabular-nums text-[#737373] dark:text-[#85858b]">
+            {loading ? "—" : `${totalFunnel} total`}
+          </span>
         </Card>
 
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-2 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold uppercase tracking-wider">{t.dashboard.interviewRate}</span>
-            <Calendar className="h-4 w-4 text-purple-500" />
+        <Card className="p-5 flex flex-col justify-between gap-3">
+          <span className="text-[13px] text-[#525252] dark:text-[#a1a1a6]">
+            {t.dashboard.interviewRate}
+          </span>
+          <div className="font-mono text-[30px] font-medium leading-none tabular-nums text-[#0f766e] dark:text-[#2dd4bf]">
+            {loading ? "—" : fmt.formatPercent(stats.interviewRate, 1)}
           </div>
-          <div className="text-3xl font-extrabold text-purple-600 dark:text-purple-300">
-            {loading ? "-" : fmt.formatPercent(stats.interviewRate, 1)}
-          </div>
+          <span className="text-xs text-[#737373] dark:text-[#85858b]">
+            {t.dashboard.avgBenchmark}
+          </span>
         </Card>
 
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-2 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold uppercase tracking-wider">{t.dashboard.offersReceived}</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+        <Card className="p-5 flex flex-col justify-between gap-3">
+          <span className="text-[13px] text-[#525252] dark:text-[#a1a1a6]">
+            {t.dashboard.offersReceived}
+          </span>
+          <div className="font-mono text-[30px] font-medium leading-none tabular-nums text-[#171717] dark:text-[#ededed]">
+            {loading ? "—" : stats.offersReceived}
           </div>
-          <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-            {loading ? "-" : stats.offersReceived}
-          </div>
+          <span className="font-mono text-xs tabular-nums text-[#737373] dark:text-[#85858b]">
+            {loading ? "—" : `${stats.stages.interview} in interview`}
+          </span>
         </Card>
 
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-2 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold uppercase tracking-wider">{t.dashboard.aiTokens}</span>
-            <Sparkles className="h-4 w-4 text-amber-500" />
+        <Card className="p-5 flex flex-col justify-between gap-3">
+          <span className="text-[13px] text-[#525252] dark:text-[#a1a1a6]">
+            {t.dashboard.aiTokens}
+          </span>
+          <div className="font-mono text-[30px] font-medium leading-none tabular-nums text-[#171717] dark:text-[#ededed]">
+            {loading ? "—" : stats.tokens}
           </div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {loading ? "-" : stats.tokens}
-          </div>
-          <div className="text-xs text-indigo-600 dark:text-indigo-300">
-            <Link href="/settings" className="hover:underline font-medium">
-              Manage Keys →
-            </Link>
-          </div>
+          <Link
+            href="/settings"
+            className="inline-flex items-center gap-1 text-xs text-[#0f766e] dark:text-[#2dd4bf] hover:underline"
+          >
+            <span>{t.common.addKey}</span>
+            <ChevronRight className="h-3.5 w-3.5 stroke-[1.5]" />
+          </Link>
         </Card>
       </div>
 
-      {/* Analytics & Layout */}
+      {/* Main Data Hierarchy: 8-col Primary Funnel Chart + 4-col Action & Schedule Ledger */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 space-y-6">
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-5 shadow-xs">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-indigo-500" />
-                  {t.dashboard.funnelTitle}
-                </h3>
-              </div>
+        {/* Main Chart (2/3 width) */}
+        <div className="lg:col-span-8">
+          <Card className="p-6 space-y-6">
+            <div className="flex items-baseline justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+              <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                {t.dashboard.funnelTitle}
+              </h2>
+              <span className="font-mono text-xs tabular-nums text-[#737373] dark:text-[#85858b]">
+                {loading ? "—" : `${totalFunnel} tracked`}
+              </span>
             </div>
 
             {!loading && totalFunnel === 0 ? (
-              <div className="py-8 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="h-12 w-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                  <Inbox className="h-5 w-5 text-slate-400" />
+              <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325]">
+                  <Inbox className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                 </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">No applications yet</h4>
-                  <p className="text-xs text-slate-500 max-w-[250px] mx-auto mt-1">Add jobs to your Kanban board to see your hiring funnel analytics here.</p>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                    No applications recorded
+                  </h3>
+                  <p className="text-xs text-[#737373] dark:text-[#85858b] max-w-[260px]">
+                    Add open roles to your pipeline to track stage conversion here
+                  </p>
                 </div>
-                <Link href="/applications">
-                  <Button variant="outline" size="sm" className="mt-2 text-xs text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900">Go to Applications</Button>
+                <Link href="/applications" className="pt-1">
+                  <Button variant="secondary" size="sm">
+                    <span>{t.applications.kanbanView}</span>
+                  </Button>
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3.5 pt-2">
-                {funnelStages.map((f) => (
-                  <div key={f.stage} className="space-y-1.5">
-                    <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-600" />
-                        {f.stage}
-                      </span>
-                      <span className="text-slate-900 dark:text-slate-200">
-                        {f.count} applications
-                      </span>
-                    </div>
-                    <div className="h-3 w-full rounded-full bg-slate-100 dark:bg-slate-950 overflow-hidden p-0.5 border border-slate-200 dark:border-slate-800">
-                      <div
-                        className={"h-full rounded-full transition-all duration-500 " + f.color}
-                        style={{ width: f.percentage + "%" }}
-                      />
-                    </div>
+              <div className="space-y-4">
+                {/* Muted scale header */}
+                <div className="grid grid-cols-12 items-center text-[11px] font-mono text-[#737373] dark:text-[#85858b]">
+                  <div className="col-span-4 sm:col-span-3">{t.common.status}</div>
+                  <div className="col-span-5 sm:col-span-7 flex justify-between px-1">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
                   </div>
-                ))}
+                  <div className="col-span-3 sm:col-span-2 text-right">Count</div>
+                </div>
+
+                <div className="space-y-3">
+                  {funnelStages.map((f) => (
+                    <div
+                      key={f.stage}
+                      className="grid grid-cols-12 items-center gap-3"
+                    >
+                      <div className="col-span-4 sm:col-span-3 truncate text-sm text-[#525252] dark:text-[#a1a1a6]">
+                        {f.stage}
+                      </div>
+
+                      <div className="col-span-5 sm:col-span-7">
+                        <div className="relative h-6 w-full overflow-hidden rounded-[4px] bg-[#f4f4f5] dark:bg-[#232325]">
+                          {/* Muted 50% reference hairline */}
+                          <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-black/[0.06] dark:bg-white/[0.06]" />
+                          <div
+                            className={`h-full rounded-[4px] transition-[opacity] duration-200 ${f.barClass}`}
+                            style={{ width: `${Math.max(f.count > 0 ? 3 : 0, f.percentage)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="col-span-3 sm:col-span-2 text-right font-mono text-xs tabular-nums">
+                        <span
+                          className={
+                            f.isSignal && f.count > 0
+                              ? "font-medium text-[#0f766e] dark:text-[#2dd4bf]"
+                              : "text-[#171717] dark:text-[#ededed]"
+                          }
+                        >
+                          {f.count}
+                        </span>
+                        <span className="ml-1.5 text-[#737373] dark:text-[#85858b]">
+                          {fmt.formatPercent(f.percentage, 0)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </Card>
-          
-          {/* Quick Hub Navigation Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Link href="/applications" className="group">
-              <Card className="p-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-indigo-500/40 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
-                    <Briefcase className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                      {t.dashboard.kanbanCardTitle || "Applications"}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t.dashboard.kanbanCardSubtitle || "Manage pipeline"}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-
-            <Link href="/cv" className="group">
-              <Card className="p-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-purple-500/40 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
-                    <FileText className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400">
-                      {t.dashboard.cvCardTitle || "CV Editor"}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t.dashboard.cvCardSubtitle || "AI ATS Optimize"}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-
-            <Link href="/community" className="group">
-              <Card className="p-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-emerald-500/40 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-                    <Globe className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      {t.dashboard.communityCardTitle || "Community"}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t.dashboard.communityCardSubtitle || "Referrals & Posts"}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-          </div>
         </div>
 
-        <div className="lg:col-span-5 space-y-4">
-          {!loading && stats.upcomingInterview && (
-            <Card className="border-purple-500/30 bg-gradient-to-b from-purple-50 to-slate-50 dark:from-purple-950/30 dark:to-slate-900/80 p-5 space-y-3 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 animate-pulse" />
-                  {t.dashboard.upcomingInterview || "Upcoming Interview"}
-                </span>
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{stats.upcomingInterview.job_title}</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  Interview Scheduled
-                </p>
-              </div>
-            </Card>
-          )}
+        {/* Right Column (1/3 width): Schedule, Invites & Workbench Index */}
+        <div className="lg:col-span-4 space-y-4">
+          {/* Upcoming Interview Card */}
+          <Card className="p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                <Clock className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{t.dashboard.upcomingInterview}</span>
+              </span>
+              <Link
+                href="/calendar"
+                className="text-xs text-[#0f766e] dark:text-[#2dd4bf] hover:underline"
+              >
+                {t.nav.calendar}
+              </Link>
+            </div>
 
+            {!loading && stats.upcomingInterview ? (
+              <div className="rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-3 space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0f766e] dark:bg-[#2dd4bf]" />
+                  <h3 className="truncate text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                    {stats.upcomingInterview.job_title}
+                  </h3>
+                </div>
+                {stats.upcomingInterview.company_name && (
+                  <p className="pl-3.5 text-xs text-[#525252] dark:text-[#a1a1a6]">
+                    {stats.upcomingInterview.company_name}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-[#737373] dark:text-[#85858b] leading-relaxed">
+                {t.dashboard.noUpcomingInterviews}
+              </p>
+            )}
+          </Card>
+
+          {/* Pending Recruiter Invite */}
           {!loading && stats.pendingInvite && (
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-3 shadow-xs">
+            <Card className="p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Users2 className="h-3.5 w-3.5 text-indigo-500" />
-                  {t.dashboard.recruiterInvite || "Recruiter Invite"}
+                <span className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                  {t.dashboard.recruiterInvite}
                 </span>
-                <Badge variant="success" className="text-[10px]">
-                  {t.common.badgeNew}
-                </Badge>
+                <Badge variant="default">{t.common.badgeNew}</Badge>
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{stats.pendingInvite.recruiter_job_id?.company_name || "Company"}</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {stats.pendingInvite.recruiter_job_id?.title || "Job Invite"}
+                <h3 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                  {stats.pendingInvite.recruiter_job_id?.company_name || "Company"}
+                </h3>
+                <p className="text-xs text-[#525252] dark:text-[#a1a1a6] mt-0.5">
+                  {stats.pendingInvite.recruiter_job_id?.title || "Direct invitation"}
                 </p>
               </div>
               <Link href="/invites">
-                <Button variant="outline" size="sm" className="w-full text-xs text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                  <span>{t.dashboard.reviewInvite || "Review"} →</span>
+                <Button variant="secondary" size="sm" className="w-full">
+                  <span>{t.dashboard.reviewInvite}</span>
                 </Button>
               </Link>
             </Card>
           )}
+
+          {/* Workbench Index Ledger (nested radius: 12px card - 4px padding = 8px rows) */}
+          <Card className="p-1 divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+            {quickLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group flex items-center justify-between rounded-[8px] px-3 py-3 transition-colors duration-150 hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon className="h-4 w-4 shrink-0 stroke-[1.5] text-[#737373] group-hover:text-[#0f766e] dark:text-[#85858b] dark:group-hover:text-[#2dd4bf] transition-colors duration-150" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                        {item.title}
+                      </div>
+                      <div className="truncate text-xs text-[#737373] dark:text-[#85858b]">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 stroke-[1.5] text-[#737373] group-hover:text-[#171717] dark:text-[#85858b] dark:group-hover:text-[#ededed] transition-colors duration-150" />
+                </Link>
+              );
+            })}
+          </Card>
+
+          {/* Quiet Calendar Link Row */}
+          <Link
+            href="/calendar"
+            className="flex h-10 items-center justify-between rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] px-4 text-xs text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#a1a1a6] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
+          >
+            <span className="flex items-center gap-2.5">
+              <Calendar className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+              <span>{t.dashboard.heroBtn2}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+          </Link>
         </div>
       </div>
     </div>

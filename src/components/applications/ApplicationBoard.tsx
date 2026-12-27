@@ -18,9 +18,9 @@ import {
   Table as TableIcon,
   Plus,
   Search,
-  Sparkles,
   Link as LinkIcon,
   AlertCircle,
+  Loader2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -339,57 +339,64 @@ export function ApplicationBoard() {
     <div className="space-y-6">
       {/* Top Header Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.applications.title}
-            <Badge variant="purple" className="text-xs">
-              {applications.length} Tracked
+        <div className="space-y-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-[28px] leading-[1.15] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
+              {t.applications.title}
+            </h1>
+            <Badge variant="secondary" className="font-mono tabular-nums text-xs">
+              {applications.length} tracked
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.applications.subtitle}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* View Switcher */}
-          <div className="flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/80 p-1">
-            <Button
-              size="sm"
-              variant={viewMode === "kanban" ? "default" : "ghost"}
+          <div className="flex h-9 items-center rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-1 gap-1">
+            <button
+              type="button"
               onClick={() => setViewMode("kanban")}
-              className="h-7 px-3 text-xs gap-1.5"
+              className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-3 text-xs font-medium transition-colors duration-150 ${
+                viewMode === "kanban"
+                  ? "bg-white text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#19191b] dark:text-[#ededed]"
+                  : "text-[#525252] hover:text-[#171717] dark:text-[#a1a1a6] dark:hover:text-[#ededed]"
+              }`}
             >
-              <Kanban className="h-3.5 w-3.5" />
+              <Kanban className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.applications.kanbanView}</span>
-            </Button>
-            <Button
-              size="sm"
-              variant={viewMode === "table" ? "default" : "ghost"}
+            </button>
+            <button
+              type="button"
               onClick={() => setViewMode("table")}
-              className="h-7 px-3 text-xs gap-1.5"
+              className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-3 text-xs font-medium transition-colors duration-150 ${
+                viewMode === "table"
+                  ? "bg-white text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#19191b] dark:text-[#ededed]"
+                  : "text-[#525252] hover:text-[#171717] dark:text-[#a1a1a6] dark:hover:text-[#ededed]"
+              }`}
             >
-              <TableIcon className="h-3.5 w-3.5" />
+              <TableIcon className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.applications.tableView}</span>
-            </Button>
+            </button>
           </div>
 
           <Button
-            size="sm"
             variant="outline"
             onClick={() => setIsImportDialogOpen(true)}
-            className="h-9 gap-1.5 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold text-xs shadow-xs"
+            className="h-9 text-xs"
           >
-            <LinkIcon className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <LinkIcon className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
             <span>{t.integrations.importJobUrl}</span>
           </Button>
 
           <Button
-            size="sm"
+            variant="default"
             onClick={() => openAddModal("wishlist")}
-            className="h-9 gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs shadow-md shadow-indigo-600/20"
+            className="h-9 text-xs"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 stroke-[1.5]" />
             <span>{t.applications.addCard}</span>
           </Button>
         </div>
@@ -397,16 +404,17 @@ export function ApplicationBoard() {
 
       {/* Error Banner */}
       {errorMessage && (
-        <div className="rounded-xl border border-red-500/40 bg-red-50 dark:bg-red-950/40 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-center justify-between gap-3 animate-in fade-in-0 shadow-sm">
+        <div className="rounded-[12px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-4 text-xs font-medium text-[#dc2626] dark:text-[#e5484d] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+            <AlertCircle className="h-4 w-4 stroke-[1.5] shrink-0" />
             <span>{errorMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setErrorMessage(null)}
-            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-[6px] text-[#dc2626] dark:text-[#e5484d] hover:bg-[#dc2626]/10 transition-colors duration-150"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       )}
@@ -414,17 +422,20 @@ export function ApplicationBoard() {
       {/* Filter & Search Bar */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px] max-w-md">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 stroke-[1.5] -translate-y-1/2 text-[#737373] dark:text-[#85858b]" />
           <Input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.common.searchPlaceholder}
-            className="pl-8 text-xs bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800"
+            className="pl-9 text-xs"
           />
         </div>
         {loading && (
-          <span className="text-xs text-slate-400 animate-pulse">{t.common.loading}</span>
+          <span className="inline-flex items-center gap-2 text-xs text-[#737373] dark:text-[#85858b]">
+            <Loader2 className="h-3.5 w-3.5 stroke-[1.5] animate-spin" />
+            <span>{t.common.loading}</span>
+          </span>
         )}
       </div>
 
@@ -451,7 +462,7 @@ export function ApplicationBoard() {
 
           <DragOverlay>
             {activeDragApp ? (
-              <div className="rotate-2 scale-105 opacity-90 transition-transform">
+              <div className="opacity-95">
                 <KanbanCard application={activeDragApp} />
               </div>
             ) : null}
@@ -459,21 +470,21 @@ export function ApplicationBoard() {
         </DndContext>
       ) : (
         /* Table View */
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 overflow-hidden shadow-xs">
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/80 text-[11px] font-semibold uppercase text-slate-500">
-                  <th className="p-3.5 pl-5">Job Title & Company</th>
-                  <th className="p-3.5">Stage</th>
-                  <th className="p-3.5">Target Salary</th>
-                  <th className="p-3.5">Format</th>
-                  <th className="p-3.5">ATS Match</th>
-                  <th className="p-3.5">Applied Date</th>
-                  <th className="p-3.5 pr-5 text-right">Actions</th>
+                <tr className="border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                  <th className="py-3 px-4 pl-5 font-medium">Job title & company</th>
+                  <th className="py-3 px-4 font-medium">Stage</th>
+                  <th className="py-3 px-4 font-medium">Target salary</th>
+                  <th className="py-3 px-4 font-medium">Format</th>
+                  <th className="py-3 px-4 font-medium">ATS match</th>
+                  <th className="py-3 px-4 font-medium">Applied date</th>
+                  <th className="py-3 px-4 pr-5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans">
+              <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
                 {filteredApplications.map((app) => {
                   const formatLabels: Record<string, string> = {
                     remote: t.common.remote,
@@ -482,45 +493,50 @@ export function ApplicationBoard() {
                   };
                   const workFormatLabel = formatLabels[app.work_format || ""] || app.work_format || t.common.remote;
                   return (
-                  <tr
-                    key={app.id}
-                    onClick={() => openEditModal(app)}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-colors"
-                  >
-                    <td className="p-3.5 pl-5 font-medium text-slate-900 dark:text-white">
-                      <div>{app.job_title}</div>
-                      <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-normal">
-                        {app.company_name || app.company_id || "—"}
-                      </div>
-                    </td>
-                    <td className="p-3.5">
-                      <Badge variant="purple" className="text-[10px] capitalize">
-                        {(t.applications.stages as Record<string, string>)[app.status] || app.status}
-                      </Badge>
-                    </td>
-                    <td className="p-3.5 font-semibold text-slate-700 dark:text-slate-200">
-                      {app.salary_min
-                        ? fmt.formatSalaryCompact(app.salary_min, app.salary_max, app.salary_currency || "USD")
-                        : t.applications.salaryUnlisted}
-                    </td>
-                    <td className="p-3.5 text-slate-500 capitalize">{workFormatLabel}</td>
-                    <td className="p-3.5">
-                      {app.ats_score ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                          <Sparkles className="h-3 w-3" />
-                          {fmt.formatPercent(app.ats_score.score, 0)}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="p-3.5 text-slate-500 dark:text-slate-400">{app.applied_at ? fmt.formatDate(app.applied_at) : "—"}</td>
-                    <td className="p-3.5 pr-5 text-right">
-                      <Button variant="ghost" size="sm" className="h-7 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-white">
-                        {t.common.edit}
-                      </Button>
-                    </td>
-                  </tr>
+                    <tr
+                      key={app.id}
+                      onClick={() => openEditModal(app)}
+                      className="hover:bg-[#f4f4f5] dark:hover:bg-[#232325] cursor-pointer transition-colors duration-150"
+                    >
+                      <td className="py-3 px-4 pl-5">
+                        <div className="font-medium text-[#171717] dark:text-[#ededed]">
+                          {app.job_title}
+                        </div>
+                        <div className="text-xs text-[#525252] dark:text-[#a1a1a6] mt-0.5">
+                          {app.company_name || app.company_id || "—"}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <Badge variant="secondary" className="capitalize">
+                          {(t.applications.stages as Record<string, string>)[app.status] || app.status}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-[#171717] dark:text-[#ededed]">
+                        {app.salary_min
+                          ? fmt.formatSalaryCompact(app.salary_min, app.salary_max, app.salary_currency || "USD")
+                          : <span className="font-sans text-[#737373] dark:text-[#85858b]">{t.applications.salaryUnlisted}</span>}
+                      </td>
+                      <td className="py-3 px-4 text-[#525252] dark:text-[#a1a1a6] capitalize">
+                        {workFormatLabel}
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums">
+                        {app.ats_score ? (
+                          <span className="font-medium text-[#0f766e] dark:text-[#2dd4bf]">
+                            {fmt.formatPercent(app.ats_score.score, 0)}
+                          </span>
+                        ) : (
+                          <span className="text-[#737373] dark:text-[#85858b]">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-[#525252] dark:text-[#a1a1a6]">
+                        {app.applied_at ? fmt.formatDate(app.applied_at) : "—"}
+                      </td>
+                      <td className="py-3 px-4 pr-5 text-right">
+                        <Button variant="ghost" size="sm">
+                          {t.common.edit}
+                        </Button>
+                      </td>
+                    </tr>
                   );
                 })}
               </tbody>

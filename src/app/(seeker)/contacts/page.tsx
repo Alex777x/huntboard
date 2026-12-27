@@ -155,30 +155,33 @@ export default function ContactsPage() {
     <div className="space-y-6">
       {/* Error Banner */}
       {errorMessage && (
-        <div className="rounded-xl border border-red-500/40 bg-red-50 dark:bg-red-950/40 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-center justify-between gap-3 animate-in fade-in-0 shadow-sm">
+        <div className="rounded-[12px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-4 text-xs font-medium text-[#dc2626] dark:text-[#e5484d] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+            <AlertCircle className="h-4 w-4 stroke-[1.5] shrink-0" />
             <span>{errorMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setErrorMessage(null)}
-            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+            className="text-[#dc2626] dark:text-[#e5484d] hover:opacity-80 transition-opacity duration-150"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       )}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.contacts.title}
-            <Badge variant="purple" className="text-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+              {t.contacts.title}
+            </h1>
+            <Badge variant="secondary" className="font-mono tabular-nums">
               {contacts.length} {t.common.active}
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.contacts.subtitle}
           </p>
         </div>
@@ -189,22 +192,21 @@ export default function ContactsPage() {
             setIsDialogOpen(true);
           }}
           size="sm"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/25"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 stroke-[1.5]" />
           <span>{t.contacts.addContact}</span>
         </Button>
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 stroke-[1.5] -translate-y-1/2 text-[#737373] dark:text-[#85858b]" />
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.contacts.searchPlaceholder}
-          className="pl-8 text-xs bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+          className="pl-9 text-xs"
         />
       </div>
 
@@ -217,66 +219,81 @@ export default function ContactsPage() {
               setEditingContact(c);
               setIsDialogOpen(true);
             }}
-            className="cursor-pointer border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-5 space-y-4 hover:border-indigo-500/40 hover:bg-slate-50 dark:hover:bg-slate-900/70 transition-all shadow-xs"
+            className="cursor-pointer p-5 flex flex-col justify-between space-y-4 hover:border-[#0f766e]/40 dark:hover:border-[#2dd4bf]/35 transition-colors duration-150"
           >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10 border border-slate-200 dark:border-slate-700">
-                  <AvatarFallback className="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs">
-                    {c.name.split(" ").map((n) => n[0]).join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{c.name}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{c.role}</p>
+            <div className="space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar className="h-10 w-10 shrink-0 border border-black/[0.08] dark:border-white/[0.08]">
+                    <AvatarFallback className="bg-[#f4f4f5] dark:bg-[#232325] text-[#171717] dark:text-[#ededed] font-mono text-xs font-medium">
+                      {c.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 space-y-0.5">
+                    <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed] truncate">
+                      {c.name}
+                    </h2>
+                    {c.role && (
+                      <p className="text-xs text-[#525252] dark:text-[#a1a1a6] truncate">
+                        {c.role}
+                      </p>
+                    )}
+                  </div>
                 </div>
+
+                {(c.company_name || c.company_id) && (
+                  <Badge variant="outline" className="shrink-0">
+                    {c.company_name || c.company_id}
+                  </Badge>
+                )}
               </div>
 
-              {(c.company_name || c.company_id) && (
-                <Badge variant="outline" className="text-[10px] border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-300">
-                  {c.company_name || c.company_id}
-                </Badge>
+              {(c.email || c.linkedin_url) && (
+                <div className="space-y-2 text-xs">
+                  {c.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b] shrink-0" />
+                      <a
+                        href={safeHref(`mailto:${c.email}`)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-[#525252] dark:text-[#a1a1a6] hover:text-[#0f766e] dark:hover:text-[#2dd4bf] truncate transition-colors duration-150"
+                      >
+                        {c.email}
+                      </a>
+                    </div>
+                  )}
+                  {c.linkedin_url && (
+                    <div className="flex items-center gap-2">
+                      <Linkedin className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b] shrink-0" />
+                      <a
+                        href={safeHref(c.linkedin_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-[#0f766e] dark:text-[#2dd4bf] hover:underline"
+                      >
+                        LinkedIn profile
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {c.notes && (
+                <p className="text-xs text-[#525252] dark:text-[#a1a1a6] bg-[#f4f4f5] dark:bg-[#232325] p-3 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] leading-relaxed">
+                  {c.notes}
+                </p>
               )}
             </div>
 
-            <div className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-              {c.email && (
-                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Mail className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
-                  <a
-                    href={safeHref(`mailto:${c.email}`)}
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 truncate"
-                  >
-                    {c.email}
-                  </a>
-                </div>
-              )}
-              {c.linkedin_url && (
-                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                  <Linkedin className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
-                  <a
-                    href={safeHref(c.linkedin_url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-sky-600 dark:text-sky-400 hover:underline text-[11px]"
-                  >
-                    LinkedIn Profile
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {c.notes && (
-              <p className="text-xs text-slate-700 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800/60 leading-relaxed">
-                {c.notes}
-              </p>
-            )}
-
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 text-right">
-              <span className="text-indigo-600 dark:text-indigo-400 hover:underline text-[11px] font-medium">
-                Click to edit contact →
+            <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08] text-right">
+              <span className="text-[#0f766e] dark:text-[#2dd4bf] text-xs font-medium">
+                Edit contact
               </span>
             </div>
           </Card>

@@ -9,7 +9,7 @@ import {
   DollarSign,
   MapPin,
   Star,
-  Sparkles,
+  FileText,
   Save,
   Trash2,
 } from "lucide-react";
@@ -97,24 +97,25 @@ export function ApplicationDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-in fade-in-0">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Briefcase className="h-5 w-5 text-indigo-500" />
-              {application ? t.common.edit : t.common.newApplication}
+        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed] flex items-center gap-2">
+              <Briefcase className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+              <span>{application ? t.common.edit : t.common.newApplication}</span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               Track hiring stages, compensation, and interview dates
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
 
@@ -122,10 +123,10 @@ export function ApplicationDialog({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Company & Role */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                Company Name *
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <Building2 className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Company name *</span>
               </label>
               <Input
                 required
@@ -134,14 +135,14 @@ export function ApplicationDialog({
                   setFormData({ ...formData, company_name: e.target.value })
                 }
                 placeholder="e.g. Stripe, Vercel, Linear"
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <Briefcase className="h-3.5 w-3.5 text-slate-400" />
-                Job Title *
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <Briefcase className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Job title *</span>
               </label>
               <Input
                 required
@@ -150,17 +151,17 @@ export function ApplicationDialog({
                   setFormData({ ...formData, job_title: e.target.value })
                 }
                 placeholder="e.g. Senior Fullstack Engineer"
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
           </div>
 
           {/* Job URL & Source */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <LinkIcon className="h-3.5 w-3.5 text-slate-400" />
-                Job Vacancy URL
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <LinkIcon className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Job vacancy URL</span>
               </label>
               <Input
                 type="url"
@@ -169,12 +170,12 @@ export function ApplicationDialog({
                   setFormData({ ...formData, job_url: e.target.value })
                 }
                 placeholder="https://..."
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 Source
               </label>
               <select
@@ -185,14 +186,14 @@ export function ApplicationDialog({
                     source: e.target.value as ApplicationSource,
                   })
                 }
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="h-9 w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
               >
                 <option value="linkedin">LinkedIn</option>
                 <option value="indeed">Indeed</option>
                 <option value="referral">Referral / Warm intro</option>
-                <option value="company_site">Company Careers Page</option>
-                <option value="community">Community Board</option>
-                <option value="platform">Platform Recruiter Invite</option>
+                <option value="company_site">Company careers page</option>
+                <option value="community">Community board</option>
+                <option value="platform">Platform recruiter invite</option>
                 <option value="other">Other</option>
               </select>
             </div>
@@ -200,9 +201,9 @@ export function ApplicationDialog({
 
           {/* Status & Work Format */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Pipeline Status
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                Pipeline status
               </label>
               <select
                 value={formData.status || "wishlist"}
@@ -212,23 +213,23 @@ export function ApplicationDialog({
                     status: e.target.value as ApplicationStatus,
                   })
                 }
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="h-9 w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
               >
-                <option value="wishlist">Wishlist (Planning)</option>
-                <option value="applied">Applied (Resume Sent)</option>
-                <option value="phone_screen">Phone Screen / HR</option>
-                <option value="interview">Technical Interview</option>
-                <option value="offer">Offer Received 🎉</option>
-                <option value="rejected">Rejected / Archived</option>
-                <option value="withdrawn">Withdrawn (Self)</option>
-                <option value="no_response">No Response (Ghosted)</option>
+                <option value="wishlist">Wishlist (planning)</option>
+                <option value="applied">Applied (resume sent)</option>
+                <option value="phone_screen">Phone screen / HR</option>
+                <option value="interview">Technical interview</option>
+                <option value="offer">Offer received</option>
+                <option value="rejected">Rejected / archived</option>
+                <option value="withdrawn">Withdrawn</option>
+                <option value="no_response">No response</option>
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                Work Format & Location
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Work format & location</span>
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(["remote", "hybrid", "onsite"] as WorkFormat[]).map((fmt) => (
@@ -236,10 +237,10 @@ export function ApplicationDialog({
                     key={fmt}
                     type="button"
                     onClick={() => setFormData({ ...formData, work_format: fmt })}
-                    className={`rounded-lg border py-1.5 text-center text-xs font-medium capitalize transition-all ${
+                    className={`h-9 rounded-[8px] border text-center text-xs font-medium capitalize transition-colors duration-150 ${
                       formData.work_format === fmt
-                        ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-[#0f766e]/40 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/40 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                        : "border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:bg-[#f4f4f5] dark:hover:bg-[#2c2c2f]"
                     }`}
                   >
                     {fmt}
@@ -251,10 +252,10 @@ export function ApplicationDialog({
 
           {/* Salary Min / Max & Priority */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <DollarSign className="h-3.5 w-3.5 text-slate-400" />
-                Salary Min
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <DollarSign className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Salary min</span>
               </label>
               <Input
                 type="number"
@@ -266,14 +267,14 @@ export function ApplicationDialog({
                   })
                 }
                 placeholder="e.g. 130000"
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs font-mono tabular-nums"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                <DollarSign className="h-3.5 w-3.5 text-slate-400" />
-                Salary Max
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                <DollarSign className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Salary max</span>
               </label>
               <Input
                 type="number"
@@ -285,27 +286,27 @@ export function ApplicationDialog({
                   })
                 }
                 placeholder="e.g. 160000"
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs font-mono tabular-nums"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Priority Rating
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                Priority rating
               </label>
-              <div className="flex h-9 items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3">
+              <div className="flex h-9 items-center justify-center gap-1 rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => setFormData({ ...formData, priority: star })}
-                    className="p-0.5 hover:scale-110 transition-transform"
+                    className="p-1 rounded-[4px] transition-colors duration-150"
                   >
                     <Star
-                      className={`h-4 w-4 ${
+                      className={`h-4 w-4 stroke-[1.5] ${
                         star <= (formData.priority || 3)
-                          ? "fill-amber-400 text-amber-400"
-                          : "text-slate-300 dark:text-slate-700"
+                          ? "fill-[#0f766e] text-[#0f766e] dark:fill-[#2dd4bf] dark:text-[#2dd4bf]"
+                          : "text-[#737373]/40 dark:text-[#85858b]/40"
                       }`}
                     />
                   </button>
@@ -315,10 +316,10 @@ export function ApplicationDialog({
           </div>
 
           {/* Notes & Cover Letter */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                Personal Notes & Interview Feedback
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                Personal notes & interview feedback
               </label>
               <Button
                 type="button"
@@ -330,14 +331,14 @@ export function ApplicationDialog({
                       ...formData,
                       notes:
                         (formData.notes ? formData.notes + "\n\n" : "") +
-                        `[AI Tailored Notes for ${formData.job_title} at ${formData.company_id}]`,
+                        `[Tailored notes for ${formData.job_title} at ${formData.company_id}]`,
                     });
                   }
                 }}
-                className="h-6 text-[11px] text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
+                className="h-7 px-2 text-xs gap-1.5"
               >
-                <Sparkles className="h-3 w-3" />
-                <span>Auto-Draft Notes</span>
+                <FileText className="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Auto-draft notes</span>
               </Button>
             </div>
             <textarea
@@ -347,21 +348,20 @@ export function ApplicationDialog({
                 setFormData({ ...formData, notes: e.target.value })
               }
               placeholder="Key notes, interview impressions, referral name, questions to ask..."
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
             />
           </div>
 
           {/* Action Footer */}
-          <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-4">
+          <div className="flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] pt-4">
             {application && onDelete ? (
               <Button
                 type="button"
                 variant="destructive"
                 size="sm"
                 onClick={() => onDelete(application.id)}
-                className="text-xs gap-1.5"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>Delete</span>
               </Button>
             ) : (
@@ -374,16 +374,11 @@ export function ApplicationDialog({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="text-xs text-slate-600 dark:text-slate-400"
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
-              >
-                <Save className="h-3.5 w-3.5" />
+              <Button type="submit" size="sm">
+                <Save className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>{application ? t.common.saveChanges : t.common.newApplication}</span>
               </Button>
             </div>

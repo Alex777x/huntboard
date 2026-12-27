@@ -8,14 +8,12 @@ export default function RecruiterLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-purple-500/30 selection:text-purple-200">
-      {/* Sticky Recruiter Sidebar */}
+    <div className="flex min-h-screen bg-[#fafafa] dark:bg-[#141415] text-[#171717] dark:text-[#ededed]">
       <RecruiterSidebar />
 
-      {/* Main Content Area */}
       <div className="flex flex-1 flex-col min-w-0">
         <Header />
-        <main className="flex-1 p-6 md:p-8">
+        <main className="flex-1 w-full max-w-[1520px] mx-auto p-6 md:p-8">
           {children}
         </main>
       </div>

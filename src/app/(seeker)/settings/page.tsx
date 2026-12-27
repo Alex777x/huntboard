@@ -6,7 +6,6 @@ import {
   Shield,
   Eye,
   EyeOff,
-  Sparkles,
   Check,
   Lock,
   Trash2,
@@ -15,7 +14,6 @@ import {
   Loader2,
   Cpu,
   RefreshCw,
-  Zap,
   Radio,
   ExternalLink,
 } from "lucide-react";
@@ -41,7 +39,7 @@ interface ProviderConfig {
 const PROVIDERS: {
   id: AIProviderName;
   name: string;
-  icon: string;
+  code: string;
   defaultModel: string;
   placeholder: string;
   docUrl: string;
@@ -49,7 +47,7 @@ const PROVIDERS: {
   {
     id: "openai",
     name: "OpenAI",
-    icon: "🟢",
+    code: "OA",
     defaultModel: "gpt-4o",
     placeholder: "sk-proj-...",
     docUrl: "https://platform.openai.com/api-keys",
@@ -57,7 +55,7 @@ const PROVIDERS: {
   {
     id: "gemini",
     name: "Google Gemini",
-    icon: "🔵",
+    code: "GM",
     defaultModel: "gemini-2.0-flash",
     placeholder: "AIzaSy...",
     docUrl: "https://aistudio.google.com/app/apikey",
@@ -65,7 +63,7 @@ const PROVIDERS: {
   {
     id: "anthropic",
     name: "Anthropic Claude",
-    icon: "🟣",
+    code: "AN",
     defaultModel: "claude-3-7-sonnet-20250219",
     placeholder: "sk-ant-...",
     docUrl: "https://console.anthropic.com/settings/keys",
@@ -258,7 +256,7 @@ export default function SettingsPage() {
     const key = config.apiKey.trim();
     if (!key) {
       updateProviderConfig(p, {
-        testError: `Please enter your ${p.toUpperCase()} API key first to fetch your account models.`,
+        testError: `Enter your ${p.toUpperCase()} API key first to fetch account models.`,
       });
       return;
     }
@@ -273,7 +271,7 @@ export default function SettingsPage() {
     const key = config.apiKey.trim();
     if (!key) {
       updateProviderConfig(p, {
-        testError: `Please enter your ${p.toUpperCase()} API key.`,
+        testError: `Enter your ${p.toUpperCase()} API key.`,
       });
       return;
     }
@@ -304,14 +302,14 @@ export default function SettingsPage() {
       const data = await res.json();
       if (!res.ok || !data.ok) {
         throw new Error(
-          data.error || `Failed to authenticate with ${p.toUpperCase()}. Please check your API key.`
+          data.error || `Failed to authenticate with ${p.toUpperCase()}. Check your API key.`
         );
       }
 
       updateProviderConfig(p, {
         isTesting: false,
         testSuccessMessage:
-          data.message || `Successfully connected to ${p.toUpperCase()}! Model '${effectiveModel}' is ready.`,
+          data.message || `Connected to ${p.toUpperCase()}. Model '${effectiveModel}' is ready.`,
         testError: null,
       });
 
@@ -321,7 +319,7 @@ export default function SettingsPage() {
     } catch (err: any) {
       updateProviderConfig(p, {
         isTesting: false,
-        testError: err.message || "Connection failed. Please check your API key.",
+        testError: err.message || "Connection failed. Check your API key.",
         testSuccessMessage: null,
       });
     }
@@ -408,13 +406,13 @@ export default function SettingsPage() {
       console.error("Error saving encrypted Telegram credentials:", e);
     }
 
-    setTelegramSuccess("Telegram settings saved successfully!");
+    setTelegramSuccess("Telegram settings saved");
     setTimeout(() => setTelegramSuccess(null), 3000);
   };
 
   const handleTestTelegram = async () => {
     if (!telegramBotToken.trim() || !telegramChatId.trim()) {
-      setTelegramError("Please provide both Bot Token and Chat ID to test.");
+      setTelegramError("Provide both Bot Token and Chat ID to test.");
       return;
     }
 
@@ -456,11 +454,11 @@ export default function SettingsPage() {
     <div className="max-w-5xl mx-auto space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <div className="space-y-1">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
             {t.settings.title}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.settings.subtitle}
           </p>
         </div>
@@ -468,86 +466,85 @@ export default function SettingsPage() {
         <Button
           onClick={() => handleSaveAll()}
           size="sm"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
         >
-          {saved ? <Check className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
+          {saved ? <Check className="h-4 w-4 stroke-[1.5]" /> : <Lock className="h-3.5 w-3.5 stroke-[1.5]" />}
           <span>{saved ? t.settings.savedBtn : t.settings.saveBtn}</span>
         </Button>
       </div>
 
       {/* Recruiter Visibility Privacy Card */}
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 shadow-sm">
+      <Card className="p-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-500" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <Shield className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+              <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                 {t.settings.visibilityCardTitle}
-              </h3>
-              <Badge variant={isVisibleToRecruiters ? "success" : "secondary"} className="text-[10px]">
+              </h2>
+              <Badge variant={isVisibleToRecruiters ? "success" : "secondary"}>
                 {isVisibleToRecruiters ? t.profile.visibleBadge : t.profile.hiddenBadge}
               </Badge>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6] max-w-xl leading-relaxed">
               {t.settings.visibilityCardDesc}
             </p>
           </div>
 
           <Button
             size="sm"
-            variant={isVisibleToRecruiters ? "default" : "outline"}
+            variant={isVisibleToRecruiters ? "accent" : "outline"}
             onClick={() => {
               const next = !isVisibleToRecruiters;
               setIsVisibleToRecruiters(next);
               localStorage.setItem("huntboard_recruiter_visibility", String(next));
             }}
-            className={`text-xs gap-1.5 shrink-0 ${
-              isVisibleToRecruiters
-                ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-            }`}
+            className="shrink-0"
           >
-            {isVisibleToRecruiters ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+            {isVisibleToRecruiters ? (
+              <Eye className="h-3.5 w-3.5 stroke-[1.5]" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 stroke-[1.5]" />
+            )}
             <span>{isVisibleToRecruiters ? t.settings.visibleOn : t.settings.visibleOff}</span>
           </Button>
         </div>
       </Card>
 
-      {/* Active AI Provider Overview Banner */}
-      <div className="p-4 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-indigo-500/5 dark:bg-slate-900/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-md">
-            <Zap className="h-5 w-5" />
+      {/* Active Provider Overview Ledger Bar */}
+      <Card className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-[#0f766e] dark:text-[#2dd4bf]">
+            <Cpu className="h-4 w-4 stroke-[1.5]" />
           </div>
-          <div>
+          <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Active AI Engine (Primary)
+              <span className="h-2 w-2 rounded-full bg-[#0f766e] dark:bg-[#2dd4bf]" />
+              <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                Active language model routing
               </span>
-              <Badge variant="purple" className="text-[10px] animate-pulse">
-                Active Everywhere
-              </Badge>
+              <Badge variant="accent">Primary</Badge>
             </div>
-            <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-              Currently using <span className="font-bold text-slate-900 dark:text-white capitalize">{activeProvider}</span> with model{" "}
-              <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-                "{configs[activeProvider].selectedModel}"
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+              Routing CV rewrites, ATS diagnostics, and drafting tools through{" "}
+              <span className="font-medium text-[#171717] dark:text-[#ededed] capitalize">
+                {activeProvider}
               </span>{" "}
-              for all CV rewrites, ATS scoring, and AI co-pilot tools.
+              (<span className="font-mono tabular-nums text-[#0f766e] dark:text-[#2dd4bf]">
+                {configs[activeProvider].selectedModel}
+              </span>)
             </p>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Provider Cards with Live Model Fetching & Persistence */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-indigo-500" />
-            Manage AI Providers & API Keys (Choose 1 Active)
-          </h3>
-          <span className="text-[11px] text-slate-500">
-            Text LLMs only (Media/Image/Audio models filtered out)
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+            Model providers & API credentials
+          </h2>
+          <span className="text-xs text-[#737373] dark:text-[#85858b]">
+            Text generation models only
           </span>
         </div>
 
@@ -559,64 +556,61 @@ export default function SettingsPage() {
             return (
               <Card
                 key={p.id}
-                className={`p-6 space-y-5 transition-all shadow-sm ${
+                className={`p-6 space-y-5 transition-[border-color,background-color] duration-150 ${
                   isActive
-                    ? "border-indigo-500 ring-2 ring-indigo-500/30 bg-white dark:bg-slate-900/90"
-                    : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 opacity-90 hover:opacity-100"
+                    ? "border-[#0f766e]/40 dark:border-[#2dd4bf]/35"
+                    : "border-black/[0.08] dark:border-white/[0.08]"
                 }`}
               >
                 {/* Provider Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{p.icon}</span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] font-mono text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                      {p.code}
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                           {p.name}
-                        </h4>
+                        </h3>
                         {isActive && (
-                          <Badge variant="purple" className="text-[10px]">
-                            ● Active Engine
-                          </Badge>
+                          <Badge variant="accent">Active engine</Badge>
                         )}
                         {config.apiKey && (
-                          <Badge variant="success" className="text-[10px]">
-                            Key Configured
-                          </Badge>
+                          <Badge variant="success">Key configured</Badge>
                         )}
                       </div>
                       <a
                         href={p.docUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 underline mt-0.5 inline-flex items-center gap-1"
+                        className="text-xs text-[#0f766e] dark:text-[#2dd4bf] hover:underline inline-flex items-center gap-1"
                       >
-                        <span>Get {p.name} API Key from official dashboard</span>
-                        <ExternalLink className="h-3 w-3" />
+                        <span>Manage {p.name} API keys</span>
+                        <ExternalLink className="h-3.5 w-3.5 stroke-[1.5]" />
                       </a>
                     </div>
                   </div>
 
                   <Button
                     size="sm"
-                    variant={isActive ? "default" : "outline"}
+                    variant={isActive ? "accent" : "outline"}
                     onClick={() => handleSetActiveProvider(p.id)}
-                    className={`text-xs font-semibold gap-1.5 ${
-                      isActive
-                        ? "bg-indigo-600 hover:bg-indigo-500 text-white"
-                        : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-                    }`}
                   >
-                    {isActive ? <Check className="h-3.5 w-3.5" /> : <Radio className="h-3.5 w-3.5" />}
-                    <span>{isActive ? "Currently Active Engine" : `Set ${p.name} as Active`}</span>
+                    {isActive ? (
+                      <Check className="h-3.5 w-3.5 stroke-[1.5]" />
+                    ) : (
+                      <Radio className="h-3.5 w-3.5 stroke-[1.5]" />
+                    )}
+                    <span>{isActive ? "Active engine" : `Set ${p.name} active`}</span>
                   </Button>
                 </div>
 
                 {/* API Key Input */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Key className="h-3.5 w-3.5 text-slate-400" />
-                    <span>{p.name} API Key</span>
+                <div className="space-y-2">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                    <Key className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                    <span>{p.name} API key</span>
                   </label>
                   <div className="flex gap-2">
                     <Input
@@ -630,7 +624,7 @@ export default function SettingsPage() {
                         })
                       }
                       placeholder={p.placeholder}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs font-mono"
+                      className="text-xs font-mono tabular-nums"
                     />
                     {config.apiKey && (
                       <Button
@@ -655,20 +649,20 @@ export default function SettingsPage() {
                             body: JSON.stringify({ deleteProvider: p.id }),
                           }).catch(() => {});
                         }}
-                        className="text-xs border-slate-200 dark:border-slate-800 text-slate-500 hover:text-red-500"
+                        className="h-9 px-3 text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d]"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
                       </Button>
                     )}
                   </div>
                 </div>
 
                 {/* Model Selection with Persistent Live List & Refresh Button */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                      <Cpu className="h-3.5 w-3.5 text-indigo-500" />
-                      <span>Text Generation Models ({p.name}):</span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                      <Cpu className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                      <span>Text generation models ({p.name})</span>
                     </label>
 
                     <Button
@@ -677,71 +671,82 @@ export default function SettingsPage() {
                       variant="ghost"
                       disabled={config.isFetchingModels}
                       onClick={() => handleFetchLiveModels(p.id)}
-                      className="h-6 text-[11px] gap-1 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 px-2"
+                      className="h-8 px-2 text-xs text-[#0f766e] dark:text-[#2dd4bf]"
                     >
-                      <RefreshCw className={`h-3 w-3 ${config.isFetchingModels ? "animate-spin" : ""}`} />
-                      <span>{config.isFetchingModels ? "Fetching API Models..." : "🔄 Refresh Live Models via API"}</span>
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 stroke-[1.5] ${
+                          config.isFetchingModels ? "animate-spin" : ""
+                        }`}
+                      />
+                      <span>
+                        {config.isFetchingModels ? "Fetching models..." : "Refresh live models"}
+                      </span>
                     </Button>
                   </div>
 
                   {/* Grid of Available Models */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                    {config.availableModels.slice(0, 12).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => {
-                          updateProviderConfig(p.id, { selectedModel: m.id });
-                        }}
-                        className={`rounded-lg border p-2.5 text-left transition-all text-xs ${
-                          config.selectedModel === m.id
-                            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-950 dark:text-white font-medium ring-1 ring-indigo-500"
-                            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-semibold text-slate-900 dark:text-white truncate">
-                            {m.name || m.id}
-                          </span>
-                          {m.isLatest && (
-                            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold shrink-0">
-                              ★ Flagship
+                    {config.availableModels.slice(0, 12).map((m) => {
+                      const isSelected = config.selectedModel === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            updateProviderConfig(p.id, { selectedModel: m.id });
+                          }}
+                          className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs ${
+                            isSelected
+                              ? "border-[#0f766e] bg-[#0f766e]/[0.08] text-[#171717] dark:border-[#2dd4bf] dark:bg-[#2dd4bf]/[0.08] dark:text-[#ededed]"
+                              : "border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5]/60 dark:bg-[#232325]/60 text-[#525252] dark:text-[#a1a1a6] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono tabular-nums font-medium text-[#171717] dark:text-[#ededed] truncate">
+                              {m.name || m.id}
                             </span>
-                          )}
-                        </div>
-                        {m.description && (
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                            {m.description}
+                            {m.isLatest && (
+                              <span className="text-[11px] font-medium text-[#0f766e] dark:text-[#2dd4bf] shrink-0">
+                                Flagship
+                              </span>
+                            )}
                           </div>
-                        )}
-                      </button>
-                    ))}
+                          {m.description && (
+                            <div className="text-[11px] text-[#737373] dark:text-[#85858b] mt-1 line-clamp-1">
+                              {m.description}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
 
                     {/* Option for Custom Model ID */}
                     <button
                       type="button"
                       onClick={() => updateProviderConfig(p.id, { selectedModel: "custom" })}
-                      className={`rounded-lg border p-2.5 text-left transition-all text-xs ${
+                      className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs ${
                         config.selectedModel === "custom"
-                          ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-950 dark:text-white font-medium ring-1 ring-indigo-500"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                          ? "border-[#0f766e] bg-[#0f766e]/[0.08] text-[#171717] dark:border-[#2dd4bf] dark:bg-[#2dd4bf]/[0.08] dark:text-[#ededed]"
+                          : "border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5]/60 dark:bg-[#232325]/60 text-[#525252] dark:text-[#a1a1a6] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
                       }`}
                     >
-                      <div className="font-semibold text-slate-900 dark:text-white">
-                        + Custom Model ID...
+                      <div className="font-medium text-[#171717] dark:text-[#ededed]">
+                        Custom model ID
                       </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Enter any specific model</div>
+                      <div className="text-[11px] text-[#737373] dark:text-[#85858b] mt-1">
+                        Specify any model identifier
+                      </div>
                     </button>
                   </div>
 
                   {/* Custom Model Input */}
                   {config.selectedModel === "custom" && (
-                    <div className="pt-1.5 space-y-1 animate-in fade-in-0">
+                    <div className="pt-1">
                       <Input
                         value={config.customModel}
                         onChange={(e) => updateProviderConfig(p.id, { customModel: e.target.value })}
-                        placeholder="e.g. gpt-4o, gemini-2.0-flash, etc."
-                        className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs font-mono h-8"
+                        placeholder="e.g. gpt-4o, gemini-2.0-flash"
+                        className="text-xs font-mono tabular-nums h-9"
                       />
                     </div>
                   )}
@@ -749,20 +754,28 @@ export default function SettingsPage() {
 
                 {/* Feedback Alerts */}
                 {config.testSuccessMessage && (
-                  <div className="text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 p-3 rounded-xl flex items-center gap-2 animate-in fade-in-0">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span className="font-semibold">{config.testSuccessMessage}</span>
+                  <div className="text-xs text-[#15803d] dark:text-[#4cc38a] bg-[#16a34a]/10 border border-[#16a34a]/25 p-3 rounded-[8px] flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 stroke-[1.5] shrink-0" />
+                    <span className="font-medium">{config.testSuccessMessage}</span>
                   </div>
                 )}
 
                 {config.testError && (
-                  <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-500/30 p-3 rounded-xl flex items-start gap-2 animate-in fade-in-0">
-                    <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
+                  <div className="text-xs text-[#dc2626] dark:text-[#e5484d] bg-[#dc2626]/10 border border-[#dc2626]/25 p-3 rounded-[8px] flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 stroke-[1.5] shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                      <div className="font-semibold">{config.testError}</div>
+                      <div className="font-medium">{config.testError}</div>
                       {p.id === "openai" && (
-                        <p className="text-[11px] opacity-90">
-                          Note: OpenAI keys start with <code className="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">sk-proj-...</code> or <code className="bg-red-100 dark:bg-red-900/40 px-1 py-0.5 rounded">sk-...</code>. Please ensure your OpenAI project has active credits and permission.
+                        <p className="text-[11px] text-[#525252] dark:text-[#a1a1a6]">
+                          OpenAI keys begin with{" "}
+                          <code className="font-mono bg-black/[0.06] dark:bg-white/[0.08] px-1 py-0.5 rounded-[4px]">
+                            sk-proj-...
+                          </code>{" "}
+                          or{" "}
+                          <code className="font-mono bg-black/[0.06] dark:bg-white/[0.08] px-1 py-0.5 rounded-[4px]">
+                            sk-...
+                          </code>
+                          . Verify that your project has active billing credits.
                         </p>
                       )}
                     </div>
@@ -770,29 +783,27 @@ export default function SettingsPage() {
                 )}
 
                 {/* Actions per Provider */}
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
                   <Button
                     size="sm"
+                    variant="outline"
                     disabled={config.isTesting || !config.apiKey}
                     onClick={() => handleTestProviderKey(p.id)}
-                    className="text-xs border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 gap-1.5"
-                    variant="outline"
                   >
                     {config.isTesting ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 stroke-[1.5] animate-spin" />
                     ) : (
-                      <Sparkles className="h-3 w-3 text-indigo-500" />
+                      <Radio className="h-3.5 w-3.5 stroke-[1.5]" />
                     )}
-                    <span>{config.isTesting ? "Testing..." : `Test ${p.name} Connection`}</span>
+                    <span>{config.isTesting ? "Testing..." : `Test ${p.name} connection`}</span>
                   </Button>
 
                   <Button
                     size="sm"
                     onClick={() => handleSaveAll()}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-xs"
                   >
-                    <Check className="h-3.5 w-3.5" />
-                    <span>Save {p.name} Settings</span>
+                    <Check className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>Save {p.name} settings</span>
                   </Button>
                 </div>
               </Card>
@@ -801,7 +812,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* 3. Phase 4: Integrations & Automation Hub */}
+      {/* Integrations & Automation Hub */}
       <IntegrationsHubSection
         telegramBotToken={telegramBotToken}
         setTelegramBotToken={setTelegramBotToken}

@@ -32,18 +32,20 @@ export function OfflineIndicator() {
 
   if (showRestored) {
     return (
-      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-medium shadow-lg shadow-emerald-500/20 animate-in fade-in-0 slide-in-from-top-2 duration-300">
-        <Wifi className="h-3.5 w-3.5 animate-pulse" />
+      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex h-8 items-center gap-2 rounded-[8px] border border-[#16a34a]/25 bg-white dark:bg-[#19191b] px-3 text-xs font-medium text-[#15803d] dark:text-[#4cc38a] shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] animate-in fade-in-0 slide-in-from-top-2 duration-150">
+        <Wifi className="h-4 w-4 stroke-[1.5] shrink-0" />
         <span>{t.pwa.onlineRestored}</span>
       </div>
     );
   }
 
   return (
-    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 dark:bg-amber-400 text-xs font-semibold shadow-lg shadow-amber-500/20 animate-in fade-in-0 slide-in-from-top-2 duration-300">
-      <WifiOff className="h-3.5 w-3.5 shrink-0" />
+    <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex h-8 items-center gap-2 rounded-[8px] border border-[#b45309]/25 bg-white dark:bg-[#19191b] px-3 text-xs font-medium text-[#b45309] dark:text-[#e5a00d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] animate-in fade-in-0 slide-in-from-top-2 duration-150">
+      <WifiOff className="h-4 w-4 stroke-[1.5] shrink-0" />
       <span>{t.pwa.offlineBadge}</span>
-      <span className="opacity-75 hidden sm:inline">— {t.pwa.offlineDesc}</span>
+      <span className="hidden sm:inline font-normal text-[#525252] dark:text-[#a1a1a6]">
+        — {t.pwa.offlineDesc}
+      </span>
     </div>
   );
 }

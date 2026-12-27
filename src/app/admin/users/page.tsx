@@ -102,102 +102,126 @@ export default function AdminUsersPage() {
     }
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="py-12 text-sm text-[#737373] dark:text-[#85858b]">
+        Loading…
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-6xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-          {t.admin.usersTitle}
-          <Badge variant="purple" className="text-xs">
-            {users.length} {t.common.active}
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[28px] leading-[1.15] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
+            {t.admin.usersTitle}
+          </h1>
+          <Badge variant="secondary" className="font-mono tabular-nums">
+            {users.length} {t.common.active.toLowerCase()}
           </Badge>
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        </div>
+        <p className="mt-1 text-sm text-[#525252] dark:text-[#a1a1a6]">
           {t.admin.usersSubtitle}
         </p>
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by user name or email..."
-          className="pl-8 text-xs bg-slate-900/60 border-slate-800"
+          placeholder="Search by user name or email"
+          className="pl-9"
         />
       </div>
 
       {/* Users Table */}
-      <Card className="border-slate-800 bg-slate-900/60 overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="border-b border-slate-800 bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
               <tr>
-                <th className="p-3.5 pl-5">User</th>
-                <th className="p-3.5">System Role</th>
-                <th className="p-3.5">Verification Status</th>
-                <th className="p-3.5">AI Token Balance</th>
-                <th className="p-3.5">Joined</th>
-                <th className="p-3.5 pr-5 text-right">Actions</th>
+                <th className="py-3 pr-4 pl-5 font-medium">User</th>
+                <th className="px-4 py-3 font-medium">System role</th>
+                <th className="px-4 py-3 font-medium">Verification status</th>
+                <th className="px-4 py-3 font-medium text-right">Token balance</th>
+                <th className="px-4 py-3 font-medium">Joined</th>
+                <th className="py-3 pr-5 pl-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-black/[0.08] dark:divide-white/[0.08]">
               {filtered.map((user) => (
-                <tr key={user.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="p-3.5 pl-5">
+                <tr
+                  key={user.id}
+                  className="hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150"
+                >
+                  <td className="py-3 pr-4 pl-5">
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8 border border-slate-700">
-                        <AvatarFallback className="bg-slate-800 text-xs font-bold text-slate-200">
-                          {user.name.split(" ").map((n) => n[0]).join("")}
+                      <Avatar className="h-8 w-8 rounded-[6px]">
+                        <AvatarFallback className="rounded-[6px]">
+                          {user.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
-                        <div className="font-semibold text-white">{user.name}</div>
-                        <div className="text-[11px] text-slate-400">{user.email}</div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium text-[#171717] dark:text-[#ededed]">
+                          {user.name}
+                        </div>
+                        <div className="truncate text-xs text-[#737373] dark:text-[#85858b]">
+                          {user.email}
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td className="p-3.5">
+                  <td className="px-4 py-3">
                     <select
                       value={user.role}
                       onChange={(e) =>
                         changeRole(user.id, e.target.value as UserRecord["role"])
                       }
-                      className="rounded border border-slate-800 bg-slate-950 px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-purple-500 capitalize"
+                      className="h-8 rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-2.5 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
                     >
-                      <option value="seeker">Job Seeker</option>
+                      <option value="seeker">Job seeker</option>
                       <option value="recruiter">Recruiter</option>
                       <option value="admin">Admin</option>
                     </select>
                   </td>
-                  <td className="p-3.5">
+                  <td className="px-4 py-3">
                     {user.isVerified ? (
-                      <Badge variant="success" className="text-[10px] gap-1">
-                        <ShieldCheck className="h-3 w-3" />
-                        Verified
+                      <Badge variant="success" className="gap-1">
+                        <ShieldCheck className="h-3.5 w-3.5 stroke-[1.5]" />
+                        <span>Verified</span>
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary">
                         Unverified
                       </Badge>
                     )}
                   </td>
-                  <td className="p-3.5">
-                    <span className="font-bold text-purple-300">
-                      {user.tokens} tokens
+                  <td className="px-4 py-3 text-right">
+                    <span className="font-mono text-xs font-medium tabular-nums text-[#171717] dark:text-[#ededed]">
+                      {user.tokens}
+                    </span>{" "}
+                    <span className="text-xs text-[#737373] dark:text-[#85858b]">
+                      tokens
                     </span>
                   </td>
-                  <td className="p-3.5 text-slate-400">{user.joinedDate}</td>
-                  <td className="p-3.5 pr-5 text-right">
+                  <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#525252] dark:text-[#a1a1a6]">
+                    {user.joinedDate}
+                  </td>
+                  <td className="py-3 pr-5 pl-4 text-right">
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => toggleVerification(user.id)}
-                      className="h-7 text-xs text-purple-400 hover:text-white"
                     >
-                      {user.isVerified ? "Revoke Badge" : "Verify Account"}
+                      {user.isVerified ? "Revoke badge" : "Verify account"}
                     </Button>
                   </td>
                 </tr>

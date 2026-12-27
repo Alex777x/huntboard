@@ -74,72 +74,91 @@ export default function RecruiterInvitesPage() {
 
   return (
     <div className="w-full space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-          {t.recruiter.invitesTitle}
-          <Badge variant="purple" className="text-xs">
-            {invites.length} {t.recruiter.sentInvitesCount}
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+            {t.recruiter.invitesTitle}
+          </h1>
+          <Badge variant="secondary" className="gap-1">
+            <span className="font-mono tabular-nums">{invites.length}</span>
+            <span>{t.recruiter.sentInvitesCount}</span>
           </Badge>
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        </div>
+        <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
           {t.recruiter.trackResponses}
         </p>
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.recruiter.searchInvitesPlaceholder}
-          className="pl-8 text-xs bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800"
+          className="pl-9"
         />
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {filtered.map((inv) => (
           <Card
             key={inv.id}
-            className="border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-5 space-y-3 hover:border-purple-500/40 transition-all shadow-sm"
+            className="p-5 space-y-4 transition-colors duration-150 hover:border-black/[0.14] dark:hover:border-white/[0.14]"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10 border border-purple-500/30">
-                  <AvatarFallback className="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs">
+                <Avatar className="h-10 w-10 border border-black/[0.08] dark:border-white/[0.08]">
+                  <AvatarFallback className="bg-[#f4f4f5] text-xs font-medium text-[#171717] dark:bg-[#232325] dark:text-[#ededed]">
                     {inv.candidateName.split(" ").map((n) => n[0]).join("")}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{inv.candidateName}</h3>
-                  <p className="text-xs text-purple-700 dark:text-purple-300 font-medium">{inv.candidateRole}</p>
+                  <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                    {inv.candidateName}
+                  </h3>
+                  <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+                    {inv.candidateRole}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400">{t.recruiter.forVacancy} <strong className="text-slate-800 dark:text-slate-200">{inv.jobTitle}</strong></span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+                  {t.recruiter.forVacancy}{" "}
+                  <span className="font-medium text-[#171717] dark:text-[#ededed]">
+                    {inv.jobTitle}
+                  </span>
+                </span>
                 {inv.status === "accepted" && (
-                  <Badge variant="success" className="text-[10px] gap-1">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {t.recruiter.acceptedStatus}
+                  <Badge variant="success" className="gap-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>{t.recruiter.acceptedStatus}</span>
                   </Badge>
                 )}
                 {inv.status === "pending" && (
-                  <Badge variant="secondary" className="text-[10px] gap-1">
-                    <Clock className="h-3 w-3" />
-                    {t.recruiter.pendingStatus}
+                  <Badge variant="secondary" className="gap-1.5">
+                    <Clock className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>{t.recruiter.pendingStatus}</span>
                   </Badge>
                 )}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
+            <div className="rounded-[8px] border border-black/[0.08] bg-[#f4f4f5] p-3 text-xs leading-relaxed text-[#525252] dark:border-white/[0.08] dark:bg-[#0f0f10] dark:text-[#a1a1a6]">
               &quot;{inv.message}&quot;
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800/60 text-[11px] text-slate-500">
-              <span>{t.recruiter.sentInvitesCount} {inv.sentDate}</span>
-              <span>{inv.status === "accepted" ? t.recruiter.candidateConnected : t.recruiter.awaitingResponse}</span>
+            <div className="flex items-center justify-between border-t border-black/[0.08] pt-3 text-xs text-[#737373] dark:border-white/[0.08] dark:text-[#85858b]">
+              <span>
+                {t.recruiter.sentInvitesCount}{" "}
+                <span className="font-mono tabular-nums">{inv.sentDate}</span>
+              </span>
+              <span>
+                {inv.status === "accepted"
+                  ? t.recruiter.candidateConnected
+                  : t.recruiter.awaitingResponse}
+              </span>
             </div>
           </Card>
         ))}

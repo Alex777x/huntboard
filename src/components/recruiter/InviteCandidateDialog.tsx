@@ -45,7 +45,7 @@ export function InviteCandidateDialog({
   >([]);
   const [selectedJob, setSelectedJob] = React.useState("");
   const [message, setMessage] = React.useState(
-    "Hi! We came across your profile on HuntBoard and love your engineering background. We'd love to invite you for an initial chat regarding our open position."
+    "Hi, we came across your profile on HuntBoard and appreciated your engineering background. We would like to invite you for an initial conversation regarding our open position."
   );
   const [sent, setSent] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -96,7 +96,7 @@ export function InviteCandidateDialog({
   React.useEffect(() => {
     if (candidate) {
       setMessage(
-        `Hi ${candidate.name}! We came across your profile on HuntBoard and were very impressed with your background in ${candidate.skills.slice(0, 3).join(", ")}. We would love to invite you for a conversation regarding our engineering opening!`
+        `Hi ${candidate.name}, we came across your profile on HuntBoard and appreciated your background in ${candidate.skills.slice(0, 3).join(", ") || "software engineering"}. We would like to invite you for a conversation regarding our engineering opening.`
       );
       setSent(false);
       setErrorMessage(null);
@@ -165,59 +165,66 @@ export function InviteCandidateDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in-0">
-      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Send className="h-4 w-4 text-indigo-600 dark:text-purple-400" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-lg rounded-[16px] border border-black/[0.08] bg-white p-6 text-[#171717] shadow-xl space-y-5 dark:border-white/[0.08] dark:bg-[#19191b] dark:text-[#ededed]">
+        <div className="flex items-start justify-between border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-base font-medium text-[#171717] dark:text-[#ededed]">
+              <Send className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
               <span>{t.recruiter.sendInvite}</span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Inviting <span className="text-slate-900 dark:text-white font-semibold">{candidate.name}</span>
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+              Inviting{" "}
+              <span className="font-medium text-[#171717] dark:text-[#ededed]">
+                {candidate.name}
+              </span>
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
 
         {errorMessage && (
-          <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-500 rounded-lg">
+          <div className="rounded-[8px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-3 text-xs text-[#dc2626] dark:text-[#e5484d]">
             {errorMessage}
           </div>
         )}
 
         {sent ? (
-          <div className="py-8 text-center space-y-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 mx-auto">
-              <Check className="h-6 w-6" />
+          <div className="py-8 text-center space-y-3">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#16a34a]/25 bg-[#16a34a]/10 text-[#15803d] dark:border-[#4cc38a]/25 dark:bg-[#4cc38a]/10 dark:text-[#4cc38a]">
+              <Check className="h-5 w-5 stroke-[1.5]" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t.recruiter.inviteDialog.sentTitle}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t.recruiter.inviteDialog.sentDesc}
-            </p>
+            <div className="space-y-1">
+              <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                {t.recruiter.inviteDialog.sentTitle}
+              </h3>
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+                {t.recruiter.inviteDialog.sentDesc}
+              </p>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSend} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.recruiter.inviteDialog.targetVacancy}
               </label>
               <select
                 value={selectedJob}
                 onChange={(e) => setSelectedJob(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="flex h-9 w-full rounded-[8px] border border-black/[0.10] bg-white px-3 py-1 text-sm text-[#171717] transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:border-white/[0.10] dark:bg-[#232325] dark:text-[#ededed] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
               >
                 {jobs.length > 0 ? (
                   jobs.map((j) => (
                     <option key={j.id} value={j.id}>
                       {j.title} — {j.company_name}{" "}
                       {j.salary_min && j.salary_max
-                        ? `($${Math.round(j.salary_min / 1000)}k - $${Math.round(j.salary_max / 1000)}k)`
+                        ? `(${j.salary_currency || "USD"} ${Math.round(j.salary_min / 1000)}k–${Math.round(j.salary_max / 1000)}k)`
                         : ""}
                     </option>
                   ))
@@ -227,8 +234,8 @@ export function InviteCandidateDialog({
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                 {t.recruiter.inviteDialog.personalizedNote}
               </label>
               <textarea
@@ -236,26 +243,25 @@ export function InviteCandidateDialog({
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed font-sans"
+                className="w-full rounded-[8px] border border-black/[0.10] bg-white p-3 text-sm leading-relaxed text-[#171717] transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:border-white/[0.10] dark:bg-[#232325] dark:text-[#ededed] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] font-sans"
               />
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3">
+            <div className="flex items-center justify-between border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
               >
                 {t.common.cancel}
               </Button>
               <Button
                 type="submit"
+                variant="default"
                 size="sm"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/25"
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="h-4 w-4 stroke-[1.5]" />
                 <span>{t.recruiter.sendInvite}</span>
               </Button>
             </div>

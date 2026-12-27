@@ -228,30 +228,33 @@ export default function CalendarPage() {
     <div className="w-full space-y-6">
       {/* Error Banner */}
       {errorMessage && (
-        <div className="rounded-xl border border-red-500/40 bg-red-50 dark:bg-red-950/40 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-center justify-between gap-3 animate-in fade-in-0 shadow-sm">
+        <div className="rounded-[12px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-4 text-xs font-medium text-[#dc2626] dark:text-[#e5484d] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+            <AlertCircle className="h-4 w-4 stroke-[1.5] shrink-0" />
             <span>{errorMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setErrorMessage(null)}
-            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+            className="text-[#dc2626] dark:text-[#e5484d] hover:opacity-80 transition-opacity duration-150"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       )}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.calendar.title}
-            <Badge variant="purple" className="text-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+              {t.calendar.title}
+            </h1>
+            <Badge variant="secondary" className="font-mono tabular-nums">
               {events.length} {t.common.active}
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.calendar.subtitle}
           </p>
         </div>
@@ -261,18 +264,16 @@ export default function CalendarPage() {
             onClick={handleExportAllIcs}
             size="sm"
             variant="outline"
-            className="text-xs font-semibold gap-1.5 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5 stroke-[1.5]" />
             <span>{t.calendar.exportIcs}</span>
           </Button>
 
           <Button
             onClick={handleOpenAdd}
             size="sm"
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/25"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 stroke-[1.5]" />
             <span>{t.calendar.addEvent}</span>
           </Button>
         </div>
@@ -287,12 +288,12 @@ export default function CalendarPage() {
             <Card
               key={ev.id}
               onClick={() => handleOpenEdit(ev)}
-              className="cursor-pointer border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-5 space-y-3.5 hover:border-indigo-500/50 transition-all shadow-xs"
+              className="cursor-pointer p-5 space-y-4 hover:border-[#0f766e]/40 dark:hover:border-[#2dd4bf]/35 transition-colors duration-150"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-[#0f766e] dark:text-[#2dd4bf]">
                       {ev.companyName}
                     </span>
                     <Badge
@@ -301,35 +302,39 @@ export default function CalendarPage() {
                           ? "success"
                           : ev.type === "Follow-up Reminder"
                           ? "warning"
-                          : "purple"
+                          : "secondary"
                       }
-                      className="text-[10px]"
                     >
                       {ev.type}
                     </Badge>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                  <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                     {ev.title}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                      <CalendarIcon className="h-3.5 w-3.5 text-indigo-600 dark:text-purple-400" />
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#525252] dark:text-[#a1a1a6] pt-1">
+                    <span className="flex items-center gap-1.5 font-mono tabular-nums text-[#171717] dark:text-[#ededed]">
+                      <CalendarIcon className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                       {fmt.formatDate(ev.date)}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <span className="flex items-center gap-1.5 font-mono tabular-nums">
+                      <Clock className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                       {ev.time}
                     </span>
                     {ev.interviewers && (
                       <>
-                        <span>•</span>
-                        <span>{t.calendar.interviewers} {ev.interviewers}</span>
+                        <span className="text-[#737373] dark:text-[#85858b]">·</span>
+                        <span>
+                          {t.calendar.interviewers} {ev.interviewers}
+                        </span>
                       </>
                     )}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <div
+                  className="flex flex-wrap items-center gap-2 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {/* Google Calendar 1-Click Link */}
                   <a
                     href={gCalUrl}
@@ -340,9 +345,8 @@ export default function CalendarPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 text-xs font-semibold gap-1.5 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
                     >
-                      <CalendarPlus className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <CalendarPlus className="h-3.5 w-3.5 stroke-[1.5]" />
                       <span>{t.calendar.addToGoogleCalendar}</span>
                     </Button>
                   </a>
@@ -355,9 +359,9 @@ export default function CalendarPage() {
                     >
                       <Button
                         size="sm"
-                        className="h-8 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-xs"
+                        variant="accent"
                       >
-                        <Video className="h-3.5 w-3.5" />
+                        <Video className="h-3.5 w-3.5 stroke-[1.5]" />
                         <span>{t.calendar.joinMeeting}</span>
                       </Button>
                     </a>
@@ -366,10 +370,12 @@ export default function CalendarPage() {
               </div>
 
               {ev.notes && (
-                <p className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800/60 leading-relaxed font-sans">
-                  <span className="font-semibold text-slate-900 dark:text-slate-200 block mb-0.5">{t.calendar.notes}</span>
+                <div className="text-xs text-[#525252] dark:text-[#a1a1a6] bg-[#f4f4f5] dark:bg-[#232325] p-3 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] leading-relaxed">
+                  <span className="font-medium text-[#171717] dark:text-[#ededed] block mb-1">
+                    {t.calendar.notes}
+                  </span>
                   {ev.notes}
-                </p>
+                </div>
               )}
             </Card>
           );
@@ -378,52 +384,59 @@ export default function CalendarPage() {
 
       {/* Dialog */}
       {isDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in-0">
-          <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-slate-900 dark:text-slate-100 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <CalendarIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                {editingEvent ? "Edit Interview Event" : "Schedule Interview Event"}
-              </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+          <div className="relative w-full max-w-lg rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 text-[#171717] dark:text-[#ededed] shadow-[0_16px_48px_rgba(0,0,0,0.14)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)] space-y-4">
+            <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+              <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed] flex items-center gap-2">
+                <CalendarIcon className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{editingEvent ? "Edit interview event" : "Schedule interview event"}</span>
+              </h2>
               <button
+                type="button"
                 onClick={() => setIsDialogOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#737373] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#85858b] dark:hover:bg-[#232325] dark:hover:text-[#ededed] transition-colors duration-150"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-3.5">
+            <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Company Name *</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Company name *
+                  </label>
                   <Input
                     required
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Stripe"
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    className="text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Event Title *</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Event title *
+                  </label>
                   <Input
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. System Design Panel"
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    className="text-xs"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Stage Type</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Stage type
+                  </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2 py-2 text-xs text-slate-900 dark:text-slate-200"
+                    className="h-9 w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-2 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
                   >
                     <option value="HR Screen">HR Screen</option>
                     <option value="Technical Interview">Technical Interview</option>
@@ -433,69 +446,78 @@ export default function CalendarPage() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Date (YYYY-MM-DD)</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Date (YYYY-MM-DD)
+                  </label>
                   <Input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    className="text-xs font-mono tabular-nums"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Time / Timezone</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Time / timezone
+                  </label>
                   <Input
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
                     placeholder="16:00 (CET)"
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    className="text-xs font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Video Call URL</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Video call URL
+                  </label>
                   <Input
                     type="url"
                     value={meetUrl}
                     onChange={(e) => setMeetUrl(e.target.value)}
                     placeholder="https://meet.google.com/..."
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    className="text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Interviewers / Contacts</label>
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                    Interviewers / contacts
+                  </label>
                   <Input
                     value={interviewers}
                     onChange={(e) => setInterviewers(e.target.value)}
-                    placeholder="Jessica Miller, David Chen"
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                    placeholder="Marek Kowalski, Anna Nowak"
+                    className="text-xs"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Preparation Notes</label>
+                <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                  Preparation notes
+                </label>
                 <textarea
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Questions to ask, topics to review..."
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-200"
+                  placeholder="Questions to ask, architecture topics to review..."
+                  className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3">
+              <div className="flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] pt-4">
                 {editingEvent ? (
                   <Button
                     type="button"
                     variant="destructive"
                     size="sm"
                     onClick={() => handleDelete(editingEvent.id)}
-                    className="text-xs gap-1"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5 stroke-[1.5]" />
                     <span>{t.common.delete}</span>
                   </Button>
                 ) : (
@@ -508,17 +530,15 @@ export default function CalendarPage() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsDialogOpen(false)}
-                    className="text-xs text-slate-500"
                   >
                     {t.common.cancel}
                   </Button>
                   <Button
                     type="submit"
                     size="sm"
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5"
                   >
-                    <Save className="h-3.5 w-3.5" />
-                    <span>{editingEvent ? t.common.saveChanges : "Save Event"}</span>
+                    <Save className="h-3.5 w-3.5 stroke-[1.5]" />
+                    <span>{editingEvent ? t.common.saveChanges : "Save event"}</span>
                   </Button>
                 </div>
               </div>

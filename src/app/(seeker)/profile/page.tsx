@@ -6,14 +6,14 @@ import {
   Globe,
   Linkedin,
   Github,
-  Sparkles,
   Shield,
   Eye,
   EyeOff,
   Save,
   Check,
   Plus,
-  Trash2,
+  AlertCircle,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -125,14 +125,16 @@ export default function ProfilePage() {
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.profile.title}
-            <Badge variant="purple" className="text-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+              {t.profile.title}
+            </h1>
+            <Badge variant="secondary">
               {t.common.active}
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.profile.subtitle}
           </p>
         </div>
@@ -140,53 +142,65 @@ export default function ProfilePage() {
         <Button
           onClick={handleSave}
           size="sm"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-indigo-600/25"
+          variant={saveError ? "destructive" : "default"}
         >
-          {saved ? <Check className="h-4 w-4" /> : saveError ? <Trash2 className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-          <span>{saved ? t.common.saveChanges : saveError ? t.common.error || "Error" : t.profile.saveProfile}</span>
+          {saved ? (
+            <Check className="h-4 w-4 stroke-[1.5]" />
+          ) : saveError ? (
+            <AlertCircle className="h-4 w-4 stroke-[1.5]" />
+          ) : (
+            <Save className="h-4 w-4 stroke-[1.5]" />
+          )}
+          <span>
+            {saved
+              ? t.common.saveChanges
+              : saveError
+              ? t.common.error || "Error"
+              : t.profile.saveProfile}
+          </span>
         </Button>
       </div>
 
       {/* Recruiter Visibility Card (Opt-in) */}
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 shadow-sm">
+      <Card className="p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-500" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <Shield className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+              <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                 {t.profile.recruiterVisibilityTitle}
-              </h3>
-              <Badge variant={visibleToRecruiters ? "success" : "secondary"} className="text-[10px]">
+              </h2>
+              <Badge variant={visibleToRecruiters ? "success" : "secondary"}>
                 {visibleToRecruiters ? t.profile.visibleBadge : t.profile.hiddenBadge}
               </Badge>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed">
               {t.profile.recruiterVisibilityDesc}
             </p>
           </div>
 
           <Button
             size="sm"
-            variant={visibleToRecruiters ? "default" : "outline"}
+            variant={visibleToRecruiters ? "accent" : "outline"}
             onClick={() => setVisibleToRecruiters(!visibleToRecruiters)}
-            className={`text-xs gap-1.5 shrink-0 ${
-              visibleToRecruiters
-                ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-            }`}
+            className="shrink-0"
           >
-            {visibleToRecruiters ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+            {visibleToRecruiters ? (
+              <Eye className="h-3.5 w-3.5 stroke-[1.5]" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 stroke-[1.5]" />
+            )}
             <span>{visibleToRecruiters ? t.settings.visibleOn : t.settings.visibleOff}</span>
           </Button>
         </div>
       </Card>
 
       {/* Main Info Card */}
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-6 shadow-sm">
+      <Card className="p-6 space-y-6">
         {/* Avatar & Roles */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-200 dark:border-slate-800">
-          <Avatar className="h-16 w-16 border-2 border-indigo-500/40">
-            <AvatarFallback className="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-6 border-b border-black/[0.08] dark:border-white/[0.08]">
+          <Avatar className="h-14 w-14 border border-black/[0.08] dark:border-white/[0.08]">
+            <AvatarFallback className="bg-[#f4f4f5] dark:bg-[#232325] text-[#171717] dark:text-[#ededed] font-mono text-sm font-medium">
               {fullName
                 ? fullName
                     .trim()
@@ -199,107 +213,134 @@ export default function ProfilePage() {
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{fullName}</h3>
-            <p className="text-xs text-indigo-600 dark:text-indigo-300 font-medium">{currentRole}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-slate-400" />
-              {location} • {openToRelocation ? "Open to Relocation" : "No Relocation"}
+            <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+              {fullName || "Candidate dossier"}
+            </h2>
+            {currentRole && (
+              <p className="text-xs font-medium text-[#0f766e] dark:text-[#2dd4bf]">
+                {currentRole}
+              </p>
+            )}
+            <p className="text-xs text-[#737373] dark:text-[#85858b] flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>
+                {location || "Location unspecified"} ·{" "}
+                {openToRelocation ? "Open to relocation" : "No relocation"}
+              </span>
             </p>
           </div>
         </div>
 
         {/* Inputs Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Full Name *</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Full name *
+            </label>
             <Input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+              placeholder="e.g. Marek Kowalski"
+              className="text-xs"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Current Role / Title *</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Current role / title *
+            </label>
             <Input
               value={currentRole}
               onChange={(e) => setCurrentRole(e.target.value)}
-              className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+              placeholder="e.g. Senior Frontend Engineer"
+              className="text-xs"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Desired Role</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Desired role
+            </label>
             <Input
               value={desiredRole}
               onChange={(e) => setDesiredRole(e.target.value)}
-              className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+              placeholder="e.g. Staff Product Engineer"
+              className="text-xs"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Location (City, Country)</label>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Location (city, country)
+            </label>
             <Input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+              placeholder="e.g. Warsaw, Poland"
+              className="text-xs"
             />
           </div>
         </div>
 
         {/* Relocation Checkbox */}
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex items-center gap-2">
           <input
             type="checkbox"
             id="relocation"
             checked={openToRelocation}
             onChange={(e) => setOpenToRelocation(e.target.checked)}
-            className="rounded border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 text-indigo-600 focus:ring-indigo-500"
+            className="h-4 w-4 rounded-[4px] border-black/[0.15] dark:border-white/[0.15] bg-white dark:bg-[#232325] accent-[#0f766e] dark:accent-[#2dd4bf]"
           />
-          <label htmlFor="relocation" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer font-medium">
+          <label
+            htmlFor="relocation"
+            className="text-xs text-[#525252] dark:text-[#a1a1a6] cursor-pointer font-medium"
+          >
             Open to international relocation / visa sponsorship
           </label>
         </div>
 
         {/* Social Accounts */}
-        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
-          <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-            Public Profiles & Links
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <Linkedin className="h-3.5 w-3.5 text-sky-500" />
-                LinkedIn
+        <div className="pt-6 border-t border-black/[0.08] dark:border-white/[0.08] space-y-4">
+          <h3 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+            Public profiles & links
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                <Linkedin className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>LinkedIn</span>
               </label>
               <Input
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                placeholder="https://linkedin.com/in/..."
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <Github className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
-                GitHub
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                <Github className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>GitHub</span>
               </label>
               <Input
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                placeholder="https://github.com/..."
+                className="text-xs"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <Globe className="h-3.5 w-3.5 text-indigo-500" />
-                Portfolio
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                <Globe className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Portfolio</span>
               </label>
               <Input
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                placeholder="https://..."
+                className="text-xs"
               />
             </div>
           </div>
@@ -307,31 +348,28 @@ export default function ProfilePage() {
       </Card>
 
       {/* Skills Matrix Card */}
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-              Skills & Expertise Matrix
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Add key technologies with your proficiency level
-            </p>
-          </div>
+      <Card className="p-6 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+            Skills & expertise matrix
+          </h2>
+          <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+            Add core technologies with your proficiency level
+          </p>
         </div>
 
         {/* Add Skill Row */}
-        <div className="flex flex-col sm:flex-row gap-2 pt-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <Input
             value={newSkillName}
             onChange={(e) => setNewSkillName(e.target.value)}
-            placeholder="e.g. Docker, Redis, Next.js"
-            className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs flex-1"
+            placeholder="e.g. TypeScript, PostgreSQL, Next.js"
+            className="text-xs flex-1"
           />
           <select
             value={newSkillLevel}
             onChange={(e) => setNewSkillLevel(e.target.value as SkillItem["level"])}
-            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="h-9 rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf]"
           >
             <option value="Lead / Expert">Lead / Expert</option>
             <option value="Senior">Senior</option>
@@ -341,33 +379,36 @@ export default function ProfilePage() {
           <Button
             onClick={handleAddSkill}
             size="sm"
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 shadow-sm"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
             <span>Add</span>
           </Button>
         </div>
 
         {/* Skills Tag Cloud */}
-        <div className="flex flex-wrap gap-2 pt-3">
-          {skills.map((skill, idx) => (
-            <div
-              key={skill.name}
-              className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 shadow-xs"
-            >
-              <span className="font-semibold text-slate-900 dark:text-white">{skill.name}</span>
-              <span className="rounded bg-indigo-100 dark:bg-indigo-500/20 px-1.5 py-0.2 text-[10px] font-medium text-indigo-700 dark:text-indigo-300">
-                {skill.level}
-              </span>
-              <button
-                onClick={() => handleRemoveSkill(idx)}
-                className="text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors ml-0.5"
+        {skills.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-2">
+            {skills.map((skill, idx) => (
+              <div
+                key={`${skill.name}-${idx}`}
+                className="flex items-center gap-2 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] px-3 py-1.5 text-xs text-[#171717] dark:text-[#ededed]"
               >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
+                <span className="font-medium">{skill.name}</span>
+                <span className="rounded-[4px] border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] px-1.5 py-0.5 text-[11px] text-[#525252] dark:text-[#a1a1a6]">
+                  {skill.level}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSkill(idx)}
+                  className="text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] transition-colors duration-150"
+                  aria-label={`Remove ${skill.name}`}
+                >
+                  <X className="h-3.5 w-3.5 stroke-[1.5]" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

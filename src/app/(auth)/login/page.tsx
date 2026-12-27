@@ -4,14 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Briefcase,
   ArrowRight,
   Lock,
   AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useI18n } from "@/components/providers/I18nProvider";
 import { Card } from "@/components/ui/card";
+import { DossierMark } from "@/components/layout/Sidebar";
+import { useI18n } from "@/components/providers/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -65,28 +65,26 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12 selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-[#141415] px-4 py-12 text-[#171717] dark:text-[#ededed]">
       <div className="w-full max-w-md space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 shadow-lg shadow-indigo-500/30">
-              <Briefcase className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-2xl font-extrabold tracking-tight text-white">
+            <DossierMark />
+            <span className="text-xl font-medium tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
               HuntBoard
             </span>
           </Link>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.auth.login}
           </p>
         </div>
 
         {/* Auth Card */}
-        <Card className="border-slate-800 bg-slate-900/80 p-6 shadow-2xl backdrop-blur-xl space-y-5">
+        <Card className="p-6 space-y-5">
           {authError && (
-            <div className="rounded-lg border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-300 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
+            <div className="rounded-[8px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-3 text-xs text-[#dc2626] dark:text-[#e5484d] flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 stroke-[1.5] shrink-0" />
               <span>{authError}</span>
             </div>
           )}
@@ -95,9 +93,10 @@ export default function LoginPage() {
             <Button
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full h-11 bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs gap-3 shadow-md transition-all active:scale-[0.99]"
+              size="lg"
+              className="w-full gap-3"
             >
-              <svg className="h-4 w-4" viewBox="0 0 24 24">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="#4285F4"
                   d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
@@ -122,49 +121,49 @@ export default function LoginPage() {
           {/* Instant Role Preview buttons (dev only) */}
           {isDev && (
             <div className="space-y-2 pt-1">
-              <div className="relative flex items-center justify-center">
-                <span className="w-full border-t border-slate-800" />
-                <span className="bg-slate-900 px-3 text-[10px] font-semibold text-amber-500 uppercase tracking-wider">
-                  Dev Mode Preview
+              <div className="relative flex items-center gap-3 py-1">
+                <span className="flex-1 border-t border-black/[0.08] dark:border-white/[0.08]" />
+                <span className="text-xs text-[#737373] dark:text-[#85858b]">
+                  Dev mode preview
                 </span>
-                <span className="w-full border-t border-slate-800" />
+                <span className="flex-1 border-t border-black/[0.08] dark:border-white/[0.08]" />
               </div>
 
               <Button
                 onClick={() => handleGuestLogin("seeker")}
                 variant="outline"
-                size="sm"
-                className="w-full justify-between text-xs border-slate-800 text-slate-200 hover:border-indigo-500/40 bg-slate-950/60"
+                className="w-full justify-between font-normal"
               >
                 <span>{t.auth.seekerRole}</span>
-                <ArrowRight className="h-3.5 w-3.5 text-indigo-400" />
+                <ArrowRight className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
               </Button>
 
               <Button
                 onClick={() => handleGuestLogin("recruiter")}
                 variant="outline"
-                size="sm"
-                className="w-full justify-between text-xs border-slate-800 text-slate-200 hover:border-emerald-500/40 bg-slate-950/60"
+                className="w-full justify-between font-normal"
               >
                 <span>{t.auth.recruiterRole}</span>
-                <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
+                <ArrowRight className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
               </Button>
 
               <Button
                 onClick={() => handleGuestLogin("admin")}
                 variant="outline"
-                size="sm"
-                className="w-full justify-between text-xs border-slate-800 text-slate-200 hover:border-purple-500/40 bg-slate-950/60"
+                className="w-full justify-between font-normal"
               >
                 <span>{t.nav.adminMode}</span>
-                <Lock className="h-3.5 w-3.5 text-purple-400" />
+                <Lock className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
               </Button>
             </div>
           )}
 
           {/* Footer note */}
-          <p className="text-[11px] text-center text-slate-500">
-            <Link href="/register" className="text-indigo-400 hover:underline font-semibold">
+          <p className="text-xs text-center text-[#737373] dark:text-[#85858b]">
+            <Link
+              href="/register"
+              className="font-medium text-[#0f766e] dark:text-[#2dd4bf] hover:underline"
+            >
               {t.auth.register}
             </Link>
           </p>

@@ -9,6 +9,7 @@ import {
   ArrowRight,
   AlertCircle,
   X,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,71 +106,79 @@ export default function RecruiterVerificationPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-          {t.recruiter.verifyTitle}
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+            {t.recruiter.verifyTitle}
+          </h1>
           {step === "verified" ? (
-            <Badge variant="success" className="text-xs gap-1">
-              <ShieldCheck className="h-3 w-3" />
-              {t.recruiter.verificationStatusActive}
+            <Badge variant="success" className="gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>{t.recruiter.verificationStatusActive}</span>
             </Badge>
           ) : (
-            <Badge variant="outline" className="text-xs gap-1 text-amber-500 border-amber-500/40">
+            <Badge variant="warning">
               {t.recruiter.pendingStatus}
             </Badge>
           )}
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        </div>
+        <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
           {t.recruiter.verificationDesc}
         </p>
       </div>
 
       {errorMessage && (
-        <div className="rounded-xl border border-red-500/40 bg-red-50 dark:bg-red-950/40 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-center justify-between gap-3 animate-in fade-in-0 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-4 text-xs font-medium text-[#dc2626] dark:text-[#e5484d]">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+            <AlertCircle className="h-4 w-4 shrink-0 stroke-[1.5]" />
             <span>{errorMessage}</span>
           </div>
           <button
             onClick={() => setErrorMessage(null)}
-            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+            className="flex h-7 w-7 items-center justify-center rounded-[6px] hover:bg-[#dc2626]/10 transition-colors duration-150"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       )}
 
       {step === "verified" && (
-        <Card className="border-emerald-500/30 bg-emerald-50/50 dark:bg-gradient-to-b dark:from-emerald-950/20 dark:to-slate-900/60 p-6 space-y-5">
+        <Card className="p-6 space-y-5">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck className="h-7 w-7" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#0f766e]/25 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/25 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]">
+              <ShieldCheck className="h-5 w-5 stroke-[1.5]" />
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
                   {t.recruiter.verifiedEmployer}: {companyName || "Employer"}
                 </h3>
-                <Badge variant="success" className="text-[10px]">
-                  Domain @{emailDomain}
+                <Badge variant="accent" className="font-mono">
+                  @{emailDomain}
                 </Badge>
               </div>
-              <p className="text-xs text-emerald-800 dark:text-emerald-300/90 leading-relaxed">
+              <p className="text-xs leading-relaxed text-[#525252] dark:text-[#a1a1a6]">
                 {t.recruiter.domainVerified}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 p-3">
-              <span className="text-[10px] text-slate-500 uppercase font-semibold block">{t.recruiter.verifiedEmail}</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{workEmail}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-black/[0.08] pt-4 text-xs dark:border-white/[0.08]">
+            <div className="rounded-[8px] border border-black/[0.08] bg-[#f4f4f5] p-3 dark:border-white/[0.08] dark:bg-[#0f0f10]">
+              <span className="block text-xs text-[#737373] dark:text-[#85858b]">
+                {t.recruiter.verifiedEmail}
+              </span>
+              <span className="mt-1 block font-mono font-medium text-[#171717] dark:text-[#ededed]">
+                {workEmail}
+              </span>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 p-3">
-              <span className="text-[10px] text-slate-500 uppercase font-semibold block">{t.recruiter.communityBadge}</span>
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                {t.recruiter.activeOnAllPosts}
+            <div className="rounded-[8px] border border-black/[0.08] bg-[#f4f4f5] p-3 dark:border-white/[0.08] dark:bg-[#0f0f10]">
+              <span className="block text-xs text-[#737373] dark:text-[#85858b]">
+                {t.recruiter.communityBadge}
+              </span>
+              <span className="mt-1 flex items-center gap-1.5 font-medium text-[#15803d] dark:text-[#4cc38a]">
+                <CheckCircle2 className="h-4 w-4 stroke-[1.5]" />
+                <span>{t.recruiter.activeOnAllPosts}</span>
               </span>
             </div>
           </div>
@@ -178,7 +187,6 @@ export default function RecruiterVerificationPage() {
             variant="outline"
             size="sm"
             onClick={() => setStep("input")}
-            className="text-xs border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900"
           >
             {t.recruiter.reverifyDomain}
           </Button>
@@ -186,26 +194,25 @@ export default function RecruiterVerificationPage() {
       )}
 
       {step === "input" && (
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-5 shadow-sm">
+        <Card className="p-6 space-y-5">
           <form onSubmit={handleSendCode} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Building className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                {t.recruiter.companyLegalName}
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                <Building className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{t.recruiter.companyLegalName}</span>
               </label>
               <Input
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="e.g. Stripe, Inc."
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
+                placeholder="e.g. Adyen"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                {t.recruiter.workEmailLabel}
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                <Mail className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>{t.recruiter.workEmailLabel}</span>
               </label>
               <Input
                 type="email"
@@ -213,28 +220,40 @@ export default function RecruiterVerificationPage() {
                 value={workEmail}
                 onChange={(e) => setWorkEmail(e.target.value)}
                 placeholder="name@company.com"
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs"
               />
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold gap-1.5 shadow-md shadow-purple-600/25"
+              variant="default"
+              disabled={isSubmitting}
+              className="w-full"
             >
-              <span>{t.recruiter.sendVerificationCode}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin stroke-[1.5]" />
+              ) : (
+                <>
+                  <span>{t.recruiter.sendVerificationCode}</span>
+                  <ArrowRight className="h-4 w-4 stroke-[1.5]" />
+                </>
+              )}
             </Button>
           </form>
         </Card>
       )}
 
       {step === "code" && (
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-5 shadow-sm">
+        <Card className="p-6 space-y-5">
           <form onSubmit={handleVerifyCode} className="space-y-4">
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t.recruiter.enter6DigitCode}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                We sent a confirmation code to <strong className="text-slate-900 dark:text-white">{workEmail}</strong>.
+              <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                {t.recruiter.enter6DigitCode}
+              </h3>
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+                We sent a confirmation code to{" "}
+                <span className="font-mono font-medium text-[#171717] dark:text-[#ededed]">
+                  {workEmail}
+                </span>
               </p>
             </div>
 
@@ -244,15 +263,23 @@ export default function RecruiterVerificationPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="123456"
-              className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-center tracking-widest text-lg font-mono"
+              className="h-11 text-center font-mono text-lg tabular-nums tracking-[0.25em]"
             />
 
             <Button
               type="submit"
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold gap-1.5"
+              variant="accent"
+              disabled={isSubmitting}
+              className="w-full"
             >
-              <ShieldCheck className="h-4 w-4" />
-              <span>{t.recruiter.confirmGrantBadge}</span>
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin stroke-[1.5]" />
+              ) : (
+                <>
+                  <ShieldCheck className="h-4 w-4 stroke-[1.5]" />
+                  <span>{t.recruiter.confirmGrantBadge}</span>
+                </>
+              )}
             </Button>
           </form>
         </Card>

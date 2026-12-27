@@ -51,7 +51,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-2 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-lg shadow-black/5"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#fafafa]/95 dark:bg-[#0f0f10]/95 backdrop-blur-md border-t border-black/[0.08] dark:border-white/[0.08] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       aria-label="Mobile Bottom Navigation"
     >
       <div className="flex items-center justify-around max-w-lg mx-auto">
@@ -61,23 +61,14 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center min-w-[3.5rem] py-1 px-2 rounded-xl transition-all duration-150 relative ${
+              className={`flex flex-col items-center justify-center min-w-[3.5rem] py-1 px-2 rounded-[8px] transition-colors duration-150 ${
                 item.isActive
-                  ? "text-indigo-600 dark:text-indigo-400 font-semibold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-normal"
+                  ? "text-[#0f766e] dark:text-[#2dd4bf] font-medium"
+                  : "text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] font-normal"
               }`}
             >
-              <div className="relative">
-                <Icon
-                  className={`h-5 w-5 transition-transform duration-150 ${
-                    item.isActive ? "scale-110" : ""
-                  }`}
-                />
-                {item.isActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-                )}
-              </div>
-              <span className="text-[10px] tracking-tight mt-1 truncate max-w-[4.5rem]">
+              <Icon className="h-4 w-4 stroke-[1.5]" />
+              <span className="text-[11px] leading-4 mt-1 truncate max-w-[4.5rem]">
                 {item.label}
               </span>
             </Link>

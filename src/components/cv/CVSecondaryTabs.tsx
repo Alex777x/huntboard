@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2, Shield, FileCheck, Wand2 } from "lucide-react";
+import { Plus, Trash2, Shield, FileCheck, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -21,15 +21,15 @@ const LANGUAGE_PROFICIENCY_OPTIONS = [
 
 const GDPR_TEMPLATES = [
   {
-    label: "🇪🇺 EU Standard (English)",
+    label: "EU standard (English)",
     text: "I hereby consent to my personal data being processed for the purpose of current and future recruitment processes.",
   },
   {
-    label: "🇵🇱 Poland RODO (Polish)",
+    label: "Poland RODO (Polish)",
     text: "Wyrażam zgodę na przetwarzanie moich danych osobowych dla potrzeb niezbędnych do realizacji procesu rekrutacji (zgodnie z ustawą z dnia 10 maja 2018 roku o ochronie danych osobowych (Dz. Ustaw z 2018, poz. 1000) oraz zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO)).",
   },
   {
-    label: "🇵🇱 Poland RODO (English)",
+    label: "Poland RODO (English)",
     text: "I hereby consent to the processing of my personal data for the needs of the recruitment process in accordance with Regulation (EU) 2016/679 of the European Parliament and of the Council (GDPR).",
   },
 ];
@@ -162,7 +162,7 @@ export function CVSecondaryTabs({
       {activeTab === "skills" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.skills.addLabel}
             </label>
             <Button
@@ -170,52 +170,51 @@ export function CVSecondaryTabs({
               size="sm"
               variant="outline"
               onClick={onOpenSkillsAI}
-              className="h-7 text-[11px] gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
             >
-              <Wand2 className="h-3 w-3" />
-              <span>✨ Auto-Extract Skills with AI</span>
+              <SlidersHorizontal className="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>Extract skills from CV</span>
             </Button>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex gap-2">
               <Input
                 placeholder={t.cv.skills.addPlaceholder}
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
                 onKeyDown={handleAddSkill}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs"
+                className="text-xs"
               />
               <Button
                 type="button"
-                size="sm"
                 onClick={handleAddSkill}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs shrink-0"
+                className="shrink-0"
               >
                 {t.cv.skills.addBtn}
               </Button>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#737373] dark:text-[#85858b]">
               {t.cv.skills.hint}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4">
-            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-              {t.cv.skills.cloudTitle} ({cvData.skills.length}):
+          <div className="rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-4">
+            <div className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-3">
+              {t.cv.skills.cloudTitle}{" "}
+              <span className="font-mono tabular-nums">({cvData.skills.length})</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {cvData.skills.map((skill) => (
                 <Badge
                   key={skill}
                   variant="secondary"
-                  className="gap-1.5 text-xs py-1 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 shadow-xs"
+                  className="gap-1.5 py-1 px-2.5 bg-white dark:bg-[#19191b] border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed]"
                 >
                   <span>{skill}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveSkill(skill)}
-                    className="text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                    className="text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] transition-colors duration-150"
                   >
                     ×
                   </button>
@@ -230,16 +229,11 @@ export function CVSecondaryTabs({
       {activeTab === "languages" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.languages.subtitle}
             </span>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleAddLanguage}
-              className="h-8 bg-indigo-600 hover:bg-indigo-500 text-white text-xs gap-1.5"
-            >
-              <Plus className="h-3.5 w-3.5" />
+            <Button type="button" size="sm" onClick={handleAddLanguage}>
+              <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.cv.languages.addLanguage}</span>
             </Button>
           </div>
@@ -251,13 +245,13 @@ export function CVSecondaryTabs({
               return (
                 <div
                   key={idx}
-                  className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 shadow-xs"
+                  className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325]"
                 >
                   <Input
                     value={lang.language}
                     placeholder={t.cv.languages.languagePlaceholder}
                     onChange={(e) => handleUpdateLanguage(idx, { language: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:w-1/3 h-8"
+                    className="bg-white dark:bg-[#19191b] text-xs sm:w-1/3 h-9"
                   />
 
                   <select
@@ -270,7 +264,7 @@ export function CVSecondaryTabs({
                         handleUpdateLanguage(idx, { proficiency: val });
                       }
                     }}
-                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-8 flex-1"
+                    className="h-9 flex-1 rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#19191b] px-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] transition-colors duration-150"
                   >
                     {LANGUAGE_PROFICIENCY_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -284,17 +278,17 @@ export function CVSecondaryTabs({
                       value={lang.proficiency}
                       placeholder={t.cv.languages.proficiencyPlaceholder}
                       onChange={(e) => handleUpdateLanguage(idx, { proficiency: e.target.value })}
-                      className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:w-1/3 h-8 font-medium"
+                      className="bg-white dark:bg-[#19191b] text-xs sm:w-1/3 h-9"
                     />
                   )}
 
                   <button
                     type="button"
                     onClick={() => handleDeleteLanguage(idx)}
-                    className="text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 p-1.5 self-center transition-colors shrink-0"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] self-center transition-colors duration-150 shrink-0"
                     title="Delete language"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 stroke-[1.5]" />
                   </button>
                 </div>
               );
@@ -307,16 +301,11 @@ export function CVSecondaryTabs({
       {activeTab === "education" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-[#525252] dark:text-[#a1a1a6]">
               {t.cv.education.subtitle}
             </span>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleAddEducation}
-              className="h-8 bg-indigo-600 hover:bg-indigo-500 text-white text-xs gap-1.5"
-            >
-              <Plus className="h-3.5 w-3.5" />
+            <Button type="button" size="sm" onClick={handleAddEducation}>
+              <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.cv.education.addEducation}</span>
             </Button>
           </div>
@@ -324,36 +313,36 @@ export function CVSecondaryTabs({
           {cvData.education.map((edu) => (
             <div
               key={edu.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3 relative"
+              className="rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-4 space-y-3 relative"
             >
               <button
                 type="button"
                 onClick={() => handleDeleteEducation(edu.id)}
-                className="absolute top-3 right-3 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 p-1 transition-colors"
+                className="absolute top-3 right-3 inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#737373] hover:text-[#dc2626] dark:text-[#85858b] dark:hover:text-[#e5484d] transition-colors duration-150"
                 title="Delete education"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4 stroke-[1.5]" />
               </button>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-8">
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.education.institution}
                   </label>
                   <Input
                     value={edu.institution}
                     onChange={(e) => handleUpdateEducation(edu.id, { institution: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                    className="bg-white dark:bg-[#19191b] text-xs h-8"
                   />
                 </div>
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {t.cv.education.degree}
                   </label>
                   <Input
                     value={edu.degree}
                     onChange={(e) => handleUpdateEducation(edu.id, { degree: e.target.value })}
-                    className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 text-xs h-8 mt-1"
+                    className="bg-white dark:bg-[#19191b] text-xs h-8"
                   />
                 </div>
               </div>
@@ -365,15 +354,15 @@ export function CVSecondaryTabs({
       {/* Tab: GDPR / RODO Consent */}
       {activeTab === "gdpr" && (
         <div className="space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[12px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325]">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <Shield className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <h4 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.gdpr.title}
                 </h4>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.gdpr.subtitle}
               </p>
             </div>
@@ -384,11 +373,11 @@ export function CVSecondaryTabs({
                 id="gdprToggle"
                 checked={cvData.gdprConsent?.enabled ?? true}
                 onChange={(e) => handleToggleGDPR(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-800 text-indigo-600 focus:ring-indigo-500 h-4 w-4 cursor-pointer"
+                className="rounded-[4px] border-black/[0.15] dark:border-white/[0.15] accent-[#0f766e] dark:accent-[#2dd4bf] h-4 w-4 cursor-pointer"
               />
               <label
                 htmlFor="gdprToggle"
-                className="text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer select-none"
+                className="text-xs font-medium text-[#171717] dark:text-[#ededed] cursor-pointer select-none"
               >
                 {t.cv.gdpr.toggle}
               </label>
@@ -396,11 +385,11 @@ export function CVSecondaryTabs({
           </div>
 
           {(cvData.gdprConsent?.enabled ?? true) && (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <FileCheck className="h-3.5 w-3.5 text-slate-400" />
-                  {t.cv.gdpr.templatesLabel}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-1.5">
+                  <FileCheck className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                  <span>{t.cv.gdpr.templatesLabel}</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {GDPR_TEMPLATES.map((tmpl) => (
@@ -410,7 +399,6 @@ export function CVSecondaryTabs({
                       variant="outline"
                       size="sm"
                       onClick={() => handleGDPRTextChange(tmpl.text)}
-                      className="text-[11px] h-7 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-500/50"
                     >
                       {tmpl.label}
                     </Button>
@@ -418,8 +406,8 @@ export function CVSecondaryTabs({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                   {t.cv.gdpr.textLabel}
                 </label>
                 <textarea
@@ -430,7 +418,7 @@ export function CVSecondaryTabs({
                   }
                   onChange={(e) => handleGDPRTextChange(e.target.value)}
                   placeholder="I hereby consent to my personal data being processed..."
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-3 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-sans leading-relaxed"
+                  className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] placeholder:text-[#737373] dark:placeholder:text-[#85858b] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] leading-relaxed transition-colors duration-150"
                 />
               </div>
             </div>

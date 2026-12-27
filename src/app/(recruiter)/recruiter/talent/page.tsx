@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   Search,
   MapPin,
-  Sparkles,
   Send,
   Shield,
   Globe,
@@ -116,112 +115,130 @@ export default function TalentPoolPage() {
     <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.recruiter.talentTitle}
-            <Badge variant="purple" className="text-xs">
-              {visibleTalent.length} {t.common.active}
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
+              {t.recruiter.talentTitle}
+            </h1>
+            <Badge variant="secondary" className="gap-1">
+              <span className="font-mono tabular-nums">{visibleTalent.length}</span>
+              <span>{t.common.active}</span>
             </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.recruiter.talentSubtitle}
           </p>
         </div>
 
         {/* Privacy badge indicator */}
-        <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300">
-          <Shield className="h-4 w-4 text-emerald-500" />
+        <div className="flex items-center gap-2 rounded-[8px] border border-black/[0.08] bg-white px-3 py-2 text-xs text-[#525252] dark:border-white/[0.08] dark:bg-[#19191b] dark:text-[#a1a1a6]">
+          <Shield className="h-4 w-4 stroke-[1.5] text-[#0f766e] dark:text-[#2dd4bf]" />
           <span>{t.recruiter.optInProtected}</span>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#19191b]">
         <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.recruiter.searchTalent}
-            className="pl-8 text-xs bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800"
+            className="pl-9"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setRelocationOnly(!relocationOnly)}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+            className={`flex h-9 items-center gap-2 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-150 ${
               relocationOnly
-                ? "border-purple-500 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-semibold"
-                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "border-[#0f766e]/25 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/25 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                : "border-black/[0.10] bg-[#f4f4f5] text-[#525252] hover:bg-[#e4e4e7] hover:text-[#171717] dark:border-white/[0.10] dark:bg-[#232325] dark:text-[#a1a1a6] dark:hover:bg-[#2c2c2f] dark:hover:text-[#ededed]"
             }`}
           >
-            <Globe className="h-3.5 w-3.5" />
+            <Globe className="h-4 w-4 stroke-[1.5]" />
             <span>{t.recruiter.openToRelocation}</span>
           </button>
         </div>
       </div>
 
       {/* Candidate List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div
+        aria-busy={loading}
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
         {visibleTalent.map((cand) => (
           <Card
             key={cand.id}
-            className="border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 p-5 space-y-4 hover:border-purple-500/40 transition-all flex flex-col justify-between shadow-sm"
+            className="flex flex-col justify-between p-5 space-y-4 transition-colors duration-150 hover:border-black/[0.14] dark:hover:border-white/[0.14]"
           >
-            <div className="space-y-3">
+            <div className="space-y-4">
               {/* Header: Name, Match & Invite CTA */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-11 w-11 border border-purple-500/30">
-                    <AvatarFallback className="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs">
+                  <Avatar className="h-11 w-11 border border-black/[0.08] dark:border-white/[0.08]">
+                    <AvatarFallback className="bg-[#f4f4f5] text-xs font-medium text-[#171717] dark:bg-[#232325] dark:text-[#ededed]">
                       {cand.name.split(" ").map((n) => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      {cand.name}
-                      <span className="flex items-center gap-1 rounded bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                        <Sparkles className="h-2.5 w-2.5" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                        {cand.name}
+                      </h3>
+                      <Badge variant="accent" className="font-mono tabular-nums">
                         {cand.matchScore}% {t.recruiter.matchScore}
+                      </Badge>
+                    </div>
+                    <p className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                      {cand.currentRole}
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#737373] dark:text-[#85858b]">
+                      <MapPin className="h-3.5 w-3.5 stroke-[1.5]" />
+                      <span>
+                        {cand.location} ·{" "}
+                        {cand.openToRelocation
+                          ? t.recruiter.openToRelocation
+                          : t.recruiter.localOnly}
                       </span>
-                    </h3>
-                    <p className="text-xs text-purple-700 dark:text-purple-300 font-medium">{cand.currentRole}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                      <MapPin className="h-3 w-3 text-slate-400" />
-                      {cand.location} • {cand.openToRelocation ? t.recruiter.openToRelocation : t.recruiter.localOnly}
                     </p>
                   </div>
                 </div>
 
                 <Button
                   onClick={() => handleOpenInvite(cand)}
+                  variant="default"
                   size="sm"
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold gap-1.5 shadow-sm shadow-purple-600/20"
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="h-4 w-4 stroke-[1.5]" />
                   <span>{t.recruiter.sendInvite.split(" ")[0]}</span>
                 </Button>
               </div>
 
               {/* Bio summary */}
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/60">
+              <p className="rounded-[8px] border border-black/[0.08] bg-[#f4f4f5] p-3 text-xs leading-relaxed text-[#525252] dark:border-white/[0.08] dark:bg-[#0f0f10] dark:text-[#a1a1a6]">
                 {cand.summary}
               </p>
 
               {/* Skills Tags */}
-              <div className="space-y-1">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="space-y-2">
+                <span className="block text-xs font-normal text-[#737373] dark:text-[#85858b]">
                   {t.recruiter.topSkills}
                 </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {cand.skills.map((s, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-[11px]"
+                      className="flex items-center gap-1.5 rounded-[6px] border border-black/[0.08] bg-[#f4f4f5] px-2 py-1 text-xs dark:border-white/[0.08] dark:bg-[#232325]"
                     >
-                      <span className="font-medium text-slate-800 dark:text-slate-200">{s.name}</span>
-                      <span className="text-[9px] text-purple-600 dark:text-purple-400">({s.level})</span>
+                      <span className="font-medium text-[#171717] dark:text-[#ededed]">
+                        {s.name}
+                      </span>
+                      <span className="text-[#737373] dark:text-[#85858b]">
+                        ({s.level})
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -229,13 +246,16 @@ export default function TalentPoolPage() {
             </div>
 
             {/* Target Role Footer */}
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between border-t border-black/[0.08] pt-3 text-xs text-[#525252] dark:border-white/[0.08] dark:text-[#a1a1a6]">
               <span className="truncate">
-                {t.recruiter.seeking} <span className="text-slate-800 dark:text-slate-200 font-medium">{cand.desiredRole}</span>
+                {t.recruiter.seeking}{" "}
+                <span className="font-medium text-[#171717] dark:text-[#ededed]">
+                  {cand.desiredRole}
+                </span>
               </span>
               <button
                 onClick={() => handleOpenInvite(cand)}
-                className="text-purple-600 dark:text-purple-400 hover:underline font-semibold text-[11px] shrink-0"
+                className="shrink-0 text-xs font-medium text-[#0f766e] hover:underline dark:text-[#2dd4bf] transition-colors duration-150"
               >
                 {t.recruiter.sendInvite} →
               </button>

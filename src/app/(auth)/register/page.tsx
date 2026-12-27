@@ -9,10 +9,11 @@ import {
   ArrowRight,
   ShieldCheck,
   Building,
-  Sparkles,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DossierMark } from "@/components/layout/Sidebar";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 
@@ -52,23 +53,21 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12 selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen flex items-center justify-center bg-[#fafafa] dark:bg-[#141415] px-4 py-12 text-[#171717] dark:text-[#ededed]">
       <div className="w-full max-w-xl space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 shadow-lg shadow-indigo-500/30">
-              <Briefcase className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-2xl font-extrabold tracking-tight text-white">
+            <DossierMark />
+            <span className="text-xl font-medium tracking-[-0.015em] text-[#171717] dark:text-[#ededed]">
               HuntBoard
             </span>
           </Link>
-          <h2 className="text-lg font-bold text-white">
+          <h1 className="text-[24px] leading-[1.2] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
             {t.auth.register}
-          </h2>
-          <p className="text-xs text-slate-400">
-            {t.auth.register}
+          </h1>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
+            Select your workspace role to continue
           </p>
         </div>
 
@@ -77,86 +76,111 @@ export default function RegisterPage() {
           {/* Seeker Option */}
           <div
             onClick={() => setSelectedRole("seeker")}
-            className={`cursor-pointer rounded-2xl border p-5 transition-all space-y-3 ${
+            className={`flex flex-col justify-between cursor-pointer rounded-[12px] border p-5 transition-[background-color,border-color] duration-150 space-y-4 ${
               selectedRole === "seeker"
-                ? "border-indigo-500 bg-indigo-950/30 ring-1 ring-indigo-500 shadow-lg shadow-indigo-500/10"
-                : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                ? "border-[#0f766e] dark:border-[#2dd4bf] bg-white dark:bg-[#19191b] ring-1 ring-[#0f766e] dark:ring-[#2dd4bf]"
+                : "border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
             }`}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                <Briefcase className="h-5 w-5" />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] ${
+                    selectedRole === "seeker"
+                      ? "text-[#0f766e] dark:text-[#2dd4bf]"
+                      : "text-[#525252] dark:text-[#a1a1a6]"
+                  }`}
+                >
+                  <Briefcase className="h-4 w-4 stroke-[1.5]" />
+                </div>
+                {selectedRole === "seeker" && (
+                  <CheckCircle2 className="h-4 w-4 stroke-[1.5] text-[#0f766e] dark:text-[#2dd4bf]" />
+                )}
               </div>
-              {selectedRole === "seeker" && (
-                <CheckCircle2 className="h-5 w-5 text-indigo-400" />
-              )}
+
+              <div>
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                  {t.auth.seekerRole}
+                </h3>
+                <p className="mt-1 text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed">
+                  Track job applications, benchmark your CV against ATS criteria, and receive private interview invites.
+                </p>
+              </div>
             </div>
 
-            <div>
-              <h3 className="text-sm font-bold text-white">{t.auth.seekerRole}</h3>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Track job applications, optimize CV with AI ATS benchmarking, and receive private interview invites.
-              </p>
-            </div>
-
-            <div className="pt-2 text-[11px] text-indigo-300 font-medium flex items-center gap-1">
-              <Sparkles className="h-3 w-3" />
-              <span>50 Free AI Tokens included</span>
+            <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08] text-xs text-[#737373] dark:text-[#85858b] flex items-center gap-2">
+              <FileText className="h-4 w-4 stroke-[1.5] shrink-0" />
+              <span>
+                <span className="font-mono tabular-nums text-[#171717] dark:text-[#ededed]">50</span> free tokens included
+              </span>
             </div>
           </div>
 
           {/* Recruiter Option */}
           <div
             onClick={() => setSelectedRole("recruiter")}
-            className={`cursor-pointer rounded-2xl border p-5 transition-all space-y-3 ${
+            className={`flex flex-col justify-between cursor-pointer rounded-[12px] border p-5 transition-[background-color,border-color] duration-150 space-y-4 ${
               selectedRole === "recruiter"
-                ? "border-purple-500 bg-purple-950/30 ring-1 ring-purple-500 shadow-lg shadow-purple-500/10"
-                : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                ? "border-[#0f766e] dark:border-[#2dd4bf] bg-white dark:bg-[#19191b] ring-1 ring-[#0f766e] dark:ring-[#2dd4bf]"
+                : "border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
             }`}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
-                <Building className="h-5 w-5" />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] ${
+                    selectedRole === "recruiter"
+                      ? "text-[#0f766e] dark:text-[#2dd4bf]"
+                      : "text-[#525252] dark:text-[#a1a1a6]"
+                  }`}
+                >
+                  <Building className="h-4 w-4 stroke-[1.5]" />
+                </div>
+                {selectedRole === "recruiter" && (
+                  <CheckCircle2 className="h-4 w-4 stroke-[1.5] text-[#0f766e] dark:text-[#2dd4bf]" />
+                )}
               </div>
-              {selectedRole === "recruiter" && (
-                <CheckCircle2 className="h-5 w-5 text-purple-400" />
-              )}
+
+              <div>
+                <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                  {t.auth.recruiterRole}
+                </h3>
+                <p className="mt-1 text-xs text-[#525252] dark:text-[#a1a1a6] leading-relaxed">
+                  Publish vacancies on the community board, search opt-in talent, and manage candidate pipelines.
+                </p>
+              </div>
             </div>
 
-            <div>
-              <h3 className="text-sm font-bold text-white">{t.auth.recruiterRole}</h3>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Publish vacancies on the Community Board, search opt-in talent, and manage candidate pipelines.
-              </p>
-            </div>
-
-            <div className="pt-2 text-[11px] text-purple-300 font-medium flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3" />
+            <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08] text-xs text-[#737373] dark:text-[#85858b] flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 stroke-[1.5] shrink-0" />
               <span>Company domain verification</span>
             </div>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs font-semibold text-red-300">
+          <div className="rounded-[8px] border border-[#dc2626]/25 bg-[#dc2626]/10 p-3 text-xs font-medium text-[#dc2626] dark:text-[#e5484d]">
             {errorMsg}
           </div>
         )}
 
         {/* Action Button */}
-        <Card className="border-slate-800 bg-slate-900/80 p-5 space-y-3">
+        <Card className="p-5 space-y-3">
           <Button
             onClick={handleContinue}
             disabled={loading}
-            className="w-full h-11 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs gap-2 shadow-lg shadow-indigo-600/20 disabled:opacity-50"
+            size="lg"
+            className="w-full"
           >
             <span>{loading ? "..." : t.auth.register}</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 stroke-[1.5]" />
           </Button>
 
-          <p className="text-[11px] text-center text-slate-500">
-            {" "}
-            <Link href="/login" className="text-indigo-400 hover:underline font-semibold">
+          <p className="text-xs text-center text-[#737373] dark:text-[#85858b]">
+            <Link
+              href="/login"
+              className="font-medium text-[#0f766e] dark:text-[#2dd4bf] hover:underline"
+            >
               Log in
             </Link>
           </p>

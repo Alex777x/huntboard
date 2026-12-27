@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import {
-  Sparkles,
-  Bot,
+  FileCheck,
   Layers,
   Plus,
   Trash2,
@@ -12,6 +11,7 @@ import {
   Copy,
   Edit3,
   FileText,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -227,7 +227,7 @@ export function CVManager() {
           "Include team size and agile leadership highlights.",
           "Add specific numbers for database query optimizations.",
         ],
-        summary: "Excellent technical compatibility with the target vacancy.",
+        summary: "Strong technical compatibility with the target vacancy.",
       });
     } finally {
       setIsAnalyzing(false);
@@ -238,54 +238,58 @@ export function CVManager() {
     <div className="space-y-6">
       {/* Header (Clean, Single Purpose, No Duplicate Print Button) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            {t.cv.title}
-            <Badge variant="purple" className="text-xs">
-              {activeVersionName}
-            </Badge>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-[28px] leading-[1.15] tracking-[-0.015em] font-medium text-[#171717] dark:text-[#ededed]">
+              {t.cv.title}
+            </h1>
+            <Badge variant="secondary">{activeVersionName}</Badge>
+          </div>
+          <p className="text-sm text-[#525252] dark:text-[#a1a1a6]">
             {t.cv.subtitle}
           </p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 text-xs font-medium space-x-6 no-print">
+      <div className="flex border-b border-black/[0.08] dark:border-white/[0.08] text-xs font-medium gap-6 no-print">
         <button
+          type="button"
           onClick={() => setActiveTab("editor")}
-          className={`pb-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+          className={`pb-3 border-b-2 flex items-center gap-2 transition-colors duration-150 ${
             activeTab === "editor"
-              ? "border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-300 font-semibold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "border-[#0f766e] text-[#0f766e] dark:border-[#2dd4bf] dark:text-[#2dd4bf]"
+              : "border-transparent text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]"
           }`}
         >
-          <Edit3 className="h-4 w-4" />
+          <Edit3 className="h-4 w-4 stroke-[1.5]" />
           <span>{t.cv.tabs.editor}</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("ats")}
-          className={`pb-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+          className={`pb-3 border-b-2 flex items-center gap-2 transition-colors duration-150 ${
             activeTab === "ats"
-              ? "border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-300 font-semibold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "border-[#0f766e] text-[#0f766e] dark:border-[#2dd4bf] dark:text-[#2dd4bf]"
+              : "border-transparent text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]"
           }`}
         >
-          <Sparkles className="h-4 w-4" />
+          <FileCheck className="h-4 w-4 stroke-[1.5]" />
           <span>{t.cv.tabs.ats}</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("versions")}
-          className={`pb-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+          className={`pb-3 border-b-2 flex items-center gap-2 transition-colors duration-150 ${
             activeTab === "versions"
-              ? "border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-300 font-semibold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              ? "border-[#0f766e] text-[#0f766e] dark:border-[#2dd4bf] dark:text-[#2dd4bf]"
+              : "border-transparent text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]"
           }`}
         >
-          <Layers className="h-4 w-4" />
+          <Layers className="h-4 w-4 stroke-[1.5]" />
           <span>
-            {t.cv.tabs.versions} ({versions.length})
+            {t.cv.tabs.versions}{" "}
+            <span className="font-mono tabular-nums">({versions.length})</span>
           </span>
         </button>
       </div>
@@ -293,7 +297,7 @@ export function CVManager() {
       {/* Tab: Form Editor & Live Preview */}
       {activeTab === "editor" && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
-          {/* Left: Interactive Form with AI tools */}
+          {/* Left: Interactive Form */}
           <div className="no-print space-y-4">
             <CVFormEditor
               cvData={cvData}
@@ -303,7 +307,7 @@ export function CVManager() {
           </div>
 
           {/* Right: Printable ATS Document Sheet with Page Count & Single Export Button */}
-          <div className="overflow-x-auto flex justify-center py-2 bg-slate-100 dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-inner">
+          <div className="overflow-x-auto flex justify-center bg-[#f4f4f5] dark:bg-[#0f0f10] rounded-[16px] border border-black/[0.08] dark:border-white/[0.08] p-6">
             <CVPreview data={cvData} />
           </div>
         </div>
@@ -314,45 +318,50 @@ export function CVManager() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
           {/* Vacancy input */}
           <div className="space-y-4">
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 shadow-sm">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                <Bot className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-                Target Job Vacancy
+            <Card className="p-5">
+              <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed] mb-1 flex items-center gap-2">
+                <FileCheck className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <span>Target job vacancy</span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                Paste job requirements to compare with your active CV using OpenAI GPT-4o.
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6] mb-4">
+                Paste job requirements to compare keyword coverage against your active CV.
               </p>
 
-              <div className="space-y-3">
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 block">
-                    Job Link (Optional)
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] block">
+                    Job link (optional)
                   </label>
                   <Input
                     value={jobUrl}
                     onChange={(e) => setJobUrl(e.target.value)}
-                    className="text-xs bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+                    className="text-xs"
                   />
                 </div>
 
-                <div>
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 block">
+                <div className="space-y-2">
+                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] block">
                     {t.cv.atsBenchmarkTitle}
                   </label>
                   <textarea
                     rows={7}
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-sans leading-relaxed"
+                    className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] leading-relaxed transition-colors duration-150"
                   />
                 </div>
 
                 <Button
                   onClick={handleRunATS}
                   disabled={isAnalyzing}
-                  className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold gap-2 shadow-sm"
+                  variant="accent"
+                  className="w-full"
                 >
-                  <Sparkles className="h-4 w-4" />
+                  {isAnalyzing ? (
+                    <Loader2 className="h-4 w-4 stroke-[1.5] animate-spin" />
+                  ) : (
+                    <FileCheck className="h-4 w-4 stroke-[1.5]" />
+                  )}
                   <span>{isAnalyzing ? t.cv.analyzingAtsBtn : t.cv.runAtsBtn}</span>
                 </Button>
               </div>
@@ -362,28 +371,28 @@ export function CVManager() {
           {/* Report */}
           <div className="lg:col-span-2 space-y-4">
             {atsResult ? (
-              <Card className="border-indigo-500/20 bg-white dark:bg-slate-900/80 p-6 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+              <Card className="p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-5">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                         {t.cv.overallAtsScore}
                       </span>
-                      <Badge variant="success" className="text-[10px]">
+                      <Badge variant="success">
                         {atsResult.score >= 90 ? t.cv.atsExcellent : t.cv.atsStrong}
                       </Badge>
                     </div>
-                    <div className="mt-1 flex items-baseline gap-3">
-                      <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
+                    <div className="mt-2 flex items-baseline gap-3">
+                      <span className="text-4xl font-medium font-mono tabular-nums text-[#171717] dark:text-[#ededed]">
                         {atsResult.score}
-                        <span className="text-xl text-slate-400 dark:text-slate-500">/100</span>
+                        <span className="text-xl text-[#737373] dark:text-[#85858b]">/100</span>
                       </span>
-                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      <span className="text-xs text-[#0f766e] dark:text-[#2dd4bf] font-medium">
                         {t.cv.atsPassProb}
                       </span>
                     </div>
                     {atsResult.summary && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 font-medium">
+                      <p className="text-xs text-[#525252] dark:text-[#a1a1a6] mt-2">
                         {atsResult.summary}
                       </p>
                     )}
@@ -393,23 +402,23 @@ export function CVManager() {
                     onClick={() => setActiveTab("editor")}
                     variant="outline"
                     size="sm"
-                    className="text-xs border-slate-200 dark:border-slate-700 gap-1.5 text-slate-700 dark:text-slate-200"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
+                    <Edit3 className="h-3.5 w-3.5 stroke-[1.5]" />
                     <span>{t.cv.editCvWithAts}</span>
                   </Button>
                 </div>
 
                 {/* Matched & Missing Keywords */}
-                <div className="mt-5 space-y-4">
+                <div className="mt-5 space-y-5">
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
-                      {t.cv.matchedKeywords} ({atsResult.matched.length})
+                    <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
+                      {t.cv.matchedKeywords}{" "}
+                      <span className="font-mono tabular-nums">({atsResult.matched.length})</span>
                     </h4>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {atsResult.matched.map((kw) => (
-                        <Badge key={kw} variant="success" className="text-xs py-0.5 px-2">
-                          ✓ {kw}
+                        <Badge key={kw} variant="success">
+                          {kw}
                         </Badge>
                       ))}
                     </div>
@@ -417,12 +426,12 @@ export function CVManager() {
 
                   {atsResult.missing.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                      <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
                         {t.cv.missingKeywords}
                       </h4>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {atsResult.missing.map((kw) => (
-                          <Badge key={kw} variant="warning" className="text-xs py-0.5 px-2">
+                          <Badge key={kw} variant="warning">
                             + {kw}
                           </Badge>
                         ))}
@@ -431,16 +440,16 @@ export function CVManager() {
                   )}
 
                   {/* Actionable Suggestions */}
-                  <div className="pt-2 space-y-2.5">
-                    <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  <div className="pt-1 space-y-2">
+                    <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                       {t.cv.aiActionableRecs}
                     </h4>
                     {atsResult.suggestions.map((sug, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-indigo-500/20 bg-indigo-50 dark:bg-indigo-950/20 p-3 flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300"
+                        className="rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-3 flex items-start gap-3 text-xs text-[#171717] dark:text-[#ededed]"
                       >
-                        <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                        <ArrowRight className="h-4 w-4 stroke-[1.5] text-[#0f766e] dark:text-[#2dd4bf] shrink-0 mt-0.5" />
                         <span>{sug}</span>
                       </div>
                     ))}
@@ -448,16 +457,16 @@ export function CVManager() {
                 </div>
               </Card>
             ) : (
-              <Card className="border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center flex flex-col items-center justify-center space-y-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
-                  <Bot className="h-6 w-6" />
+              <Card className="border-dashed p-12 text-center flex flex-col items-center justify-center space-y-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6]">
+                  <FileCheck className="h-4 w-4 stroke-[1.5]" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h4 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
                     {t.cv.atsBenchmarkTitle}
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-                    Enter vacancy requirements on the left and click &quot;{t.cv.runAtsBtn}&quot; to calculate your ATS match score.
+                  <p className="text-xs text-[#525252] dark:text-[#a1a1a6] max-w-sm">
+                    Enter vacancy requirements on the left and select &quot;{t.cv.runAtsBtn}&quot; to calculate your ATS match score.
                   </p>
                 </div>
               </Card>
@@ -470,11 +479,14 @@ export function CVManager() {
       {activeTab === "versions" && (
         <div className="space-y-5 no-print">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.cv.savedCvVersions} ({versions.length})
+            <div className="space-y-1">
+              <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+                {t.cv.savedCvVersions}{" "}
+                <span className="font-mono tabular-nums text-[#737373] dark:text-[#85858b]">
+                  ({versions.length})
+                </span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#525252] dark:text-[#a1a1a6]">
                 {t.cv.savedCvVersionsDesc}
               </p>
             </div>
@@ -485,23 +497,23 @@ export function CVManager() {
                 const name = `Tailored for New Role (${fmt.formatDate(new Date())})`;
                 handleSaveVersion(name);
               }}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5 self-start"
+              className="self-start"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
               <span>{t.cv.saveCurrentAsNew}</span>
             </Button>
           </div>
 
           {versions.length === 0 ? (
-            <Card className="border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center flex flex-col items-center justify-center space-y-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
-                <FileText className="h-6 w-6" />
+            <Card className="border-dashed p-12 text-center flex flex-col items-center justify-center space-y-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6]">
+                <FileText className="h-4 w-4 stroke-[1.5]" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h4 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
                   {t.cv.savedCvVersions}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+                <p className="text-xs text-[#525252] dark:text-[#a1a1a6] max-w-sm">
                   {t.cv.savedCvVersionsDesc}
                 </p>
               </div>
@@ -511,9 +523,8 @@ export function CVManager() {
                   const name = `Tailored CV (${fmt.formatDate(new Date())})`;
                   handleSaveVersion(name);
                 }}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 stroke-[1.5]" />
                 <span>{t.cv.saveCurrentAsNew}</span>
               </Button>
             </Card>
@@ -522,53 +533,53 @@ export function CVManager() {
               {versions.map((v) => (
                 <Card
                   key={v.id}
-                  className={`border p-5 space-y-4 transition-all shadow-sm ${
+                  className={`p-5 space-y-4 transition-colors duration-150 ${
                     v.name === activeVersionName
-                      ? "border-indigo-500 ring-1 ring-indigo-500/50 bg-indigo-50/20 dark:bg-indigo-950/20"
-                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60"
+                      ? "border-[#0f766e]/40 dark:border-[#2dd4bf]/40 bg-[#0f766e]/[0.04] dark:bg-[#2dd4bf]/[0.04]"
+                      : ""
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">
+                      <h4 className="text-sm font-medium text-[#171717] dark:text-[#ededed] line-clamp-2">
                         {v.name}
                       </h4>
-                      <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                      <p className="text-xs text-[#0f766e] dark:text-[#2dd4bf]">
                         {v.targetRole || v.data.personal.title}
                       </p>
                     </div>
                     {v.name === activeVersionName && (
-                      <Badge variant="purple" className="text-[10px] shrink-0">
+                      <Badge variant="accent" className="shrink-0">
                         {t.cv.activeVersionBadge}
                       </Badge>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    <Clock className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-1.5 text-xs text-[#737373] dark:text-[#85858b] font-mono tabular-nums">
+                    <Clock className="h-3.5 w-3.5 stroke-[1.5]" />
                     <span>{v.updatedAt}</span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDuplicateVersion(v)}
-                        className="h-7 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2"
+                        className="h-8 w-8 p-0"
                         title={t.cv.duplicateVersion}
                       >
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-3.5 w-3.5 stroke-[1.5]" />
                       </Button>
                       {versions.length > 1 && (
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteVersion(v.id)}
-                          className="h-7 text-xs text-slate-400 hover:text-red-500 px-2"
+                          className="h-8 w-8 p-0 hover:text-[#dc2626] dark:hover:text-[#e5484d]"
                           title={t.cv.deleteVersion}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5 stroke-[1.5]" />
                         </Button>
                       )}
                     </div>
@@ -577,10 +588,9 @@ export function CVManager() {
                       size="sm"
                       variant={v.name === activeVersionName ? "default" : "outline"}
                       onClick={() => handleLoadVersion(v)}
-                      className="h-7 text-xs gap-1.5 font-medium"
                     >
                       <span>{v.name === activeVersionName ? t.cv.activeVersionBadge : t.cv.loadIntoEditor}</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
                     </Button>
                   </div>
                 </Card>
