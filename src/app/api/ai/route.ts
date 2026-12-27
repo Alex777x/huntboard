@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CVData } from "@/types/cv";
-import { LATEST_CURATED_MODELS, AIProviderName, isStrictTextLLM } from "@/lib/ai/types";
+import {
+  LATEST_CURATED_MODELS,
+  DEFAULT_AI_MODELS,
+  normalizeModelId,
+  AIProviderName,
+  isStrictTextLLM,
+} from "@/lib/ai/types";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { decryptApiKey } from "@/lib/ai/crypto";
+import { auditCvAts } from "@/lib/career-intel/ats-audit";
+import { analyzeSkillGap } from "@/lib/career-intel/skill-gap";
 
 function parseLLMJson<T>(raw: string): T | null {
   if (!raw) return null;
@@ -55,7 +63,7 @@ export async function POST(req: NextRequest) {
       action,
       apiKey: clientApiKey,
       provider = "openai",
-      model = "gpt-4o",
+      model = DEFAULT_AI_MODELS.openai,
       cvData,
       jobDescription,
       jobTitle,
@@ -101,14 +109,7 @@ export async function POST(req: NextRequest) {
     const apiKey =
       resolvedKey ||
       (provider === "openai" ? (process.env.OPENAI_API_KEY || "").trim() : "");
-    const selectedModel =
-      model === "custom" || !model
-        ? provider === "gemini"
-          ? "gemini-2.0-flash"
-          : provider === "anthropic"
-          ? "claude-3-7-sonnet-20250219"
-          : "gpt-4o"
-        : model;
+    const selectedModel = normalizeModelId(provider as AIProviderName, model);
 
     // Helper: Execute LLM Completion
     const callLLM = async (prompt: string, jsonFormat = false) => {
@@ -184,7 +185,7 @@ export async function POST(req: NextRequest) {
             "anthropic-version": "2023-06-01",
           },
           body: JSON.stringify({
-            model: selectedModel || "claude-3-7-sonnet-20250219",
+            model: selectedModel || DEFAULT_AI_MODELS.anthropic,
             max_tokens: 2048,
             ...(systemPrompt ? { system: systemPrompt } : {}),
             messages: [{ role: "user", content: prompt }],
@@ -261,11 +262,22 @@ export async function POST(req: NextRequest) {
               provider: "openai" as AIProviderName,
               description: `OpenAI Text Model (${m.created ? new Date(m.created * 1000).toLocaleDateString() : "Latest"})`,
               isLatest:
-                m.id.includes("5.") ||
-                m.id.includes("4o") ||
-                m.id.startsWith("o1") ||
-                m.id.startsWith("o3"),
-            }));
+                m.id.includes("6.") ||
+                m.id.includes("gpt-6") ||
+                m.id.includes("5."),
+            }))
+            .sort((a: any, b: any) => {
+              const rank = (id: string) => {
+                if (id.includes("6.3")) return 10;
+                if (id.includes("6.2")) return 9;
+                if (id.includes("6.1")) return 8;
+                if (id.includes("gpt-6")) return 7;
+                if (id.includes("5.")) return 6;
+                if (id.includes("4o")) return 3;
+                return 1;
+              };
+              return rank(b.id) - rank(a.id);
+            });
 
           return NextResponse.json({
             ok: true,
@@ -316,20 +328,24 @@ export async function POST(req: NextRequest) {
                 provider: "gemini" as AIProviderName,
                 description: m.description?.slice(0, 120) || "Gemini Text Generation Model",
                 isLatest:
-                  id.includes("3.") ||
-                  id.includes("2.5") ||
-                  id.includes("2.0"),
+                  id.includes("gemini-4") ||
+                  id.includes("3.8") ||
+                  id.includes("3.1") ||
+                  id.includes("3.0"),
               };
             })
             .sort((a: any, b: any) => {
               const score = (id: string) => {
+                if (id.includes("gemini-4-neon")) return 10;
+                if (id.includes("gemini-4-carbon")) return 9;
+                if (id.includes("gemini-4")) return 8;
+                if (id.includes("3.8")) return 7;
                 if (id.includes("3.7")) return 6;
                 if (id.includes("3.5")) return 5;
                 if (id.includes("3.1") || id.includes("3.0")) return 4;
                 if (id.includes("2.5")) return 3;
                 if (id.includes("2.0")) return 2;
-                if (id.includes("1.5")) return 1;
-                return 0;
+                return 1;
               };
               return score(b.id) - score(a.id);
             });
@@ -374,8 +390,19 @@ export async function POST(req: NextRequest) {
               name: m.display_name || m.id,
               provider: "anthropic" as AIProviderName,
               description: "Claude Text Reasoning Model",
-              isLatest: m.id.includes("3-7") || m.id.includes("3-5"),
-            }));
+              isLatest: m.id.includes("-5-") || m.id.includes("-4-"),
+            }))
+            .sort((a: any, b: any) => {
+              const score = (id: string) => {
+                if (id.includes("-5-6")) return 10;
+                if (id.includes("-5-5")) return 9;
+                if (id.includes("-5-")) return 8;
+                if (id.includes("-4-")) return 6;
+                if (id.includes("3-7")) return 3;
+                return 1;
+              };
+              return score(b.id) - score(a.id);
+            });
 
           return NextResponse.json({
             ok: true,
@@ -570,8 +597,37 @@ ${JSON.stringify((cvData as CVData)?.experience || [])}`;
       );
     }
 
-    // Action 4: ATS Benchmark
+    // Action 4: ATS Benchmark (unified deterministic career-intel engine + optional AI enhancement)
     if (action === "ats-benchmark") {
+      const hasStructuredCv = Boolean(cvData && typeof cvData === "object" && "personal" in cvData);
+      const localAudit = hasStructuredCv ? auditCvAts(cvData as CVData) : null;
+      const localGap = hasStructuredCv ? analyzeSkillGap(jobDescription || "", cvData as CVData) : null;
+
+      const deterministicMatched = localGap
+        ? [...localGap.existing, ...localGap.supportedByResume]
+        : [];
+      const deterministicMissing = localGap ? localGap.gap : [];
+      const deterministicScore = localAudit
+        ? localGap && localGap.extractedCount > 0
+          ? Math.round(localAudit.score * 0.4 + localGap.overallScore * 0.6)
+          : localAudit.score
+        : localGap?.overallScore ?? 0;
+
+      const deterministicSuggestions = [
+        ...(localAudit ? localAudit.issues.slice(0, 4).map((i) => i.fix) : []),
+        ...(localGap && localGap.supportedByResume.length > 0
+          ? [
+              `Promote evidenced skills into your Skills section: ${localGap.supportedByResume.slice(0, 5).join(", ")}`,
+            ]
+          : []),
+      ];
+
+      const deterministicSummary = localAudit
+        ? localGap && localGap.extractedCount > 0
+          ? `Deterministic analysis: ${localAudit.score}/100 structure (${localAudit.grade}), ${localGap.requiredCoveragePct}% required skill coverage.`
+          : `Deterministic structural score: ${localAudit.score}/100 (${localAudit.grade}). Paste a job description for skill matching.`
+        : "Paste structured CV data and a job description to compute a deterministic ATS report.";
+
       const prompt = `Analyze this candidate's CV against the Target Job Description for Applicant Tracking Systems (ATS).
 Calculate an accurate ATS Match Score (0-100), identify matched keywords, missing critical keywords, and give 3 highly actionable suggestions.
 
@@ -600,8 +656,54 @@ Respond ONLY with a JSON object:
           summary: string;
         }>(aiText);
         if (parsed && typeof parsed.score === "number") {
-          return NextResponse.json(parsed);
+          const unionUnique = (a: string[], b: string[]) => {
+            const seen = new Set<string>();
+            const out: string[] = [];
+            for (const item of [...a, ...b]) {
+              const trimmed = String(item || "").trim();
+              if (!trimmed) continue;
+              const key = trimmed.toLowerCase();
+              if (!seen.has(key)) {
+                seen.add(key);
+                out.push(trimmed);
+              }
+            }
+            return out;
+          };
+
+          const mergedMatched = unionUnique(
+            deterministicMatched,
+            Array.isArray(parsed.matched) ? parsed.matched : []
+          );
+          const matchedLower = new Set(mergedMatched.map((s) => s.toLowerCase()));
+          const mergedMissing = unionUnique(
+            deterministicMissing,
+            Array.isArray(parsed.missing) ? parsed.missing : []
+          ).filter((s) => !matchedLower.has(s.toLowerCase()));
+
+          return NextResponse.json({
+            score: Math.max(0, Math.min(100, Math.round(parsed.score))),
+            matched: mergedMatched,
+            missing: mergedMissing,
+            suggestions: unionUnique(
+              Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+              deterministicSuggestions
+            ).slice(0, 6),
+            summary: parsed.summary || deterministicSummary,
+            source: "ai",
+          });
         }
+      }
+
+      if (hasStructuredCv) {
+        return NextResponse.json({
+          score: deterministicScore,
+          matched: deterministicMatched,
+          missing: deterministicMissing,
+          suggestions: deterministicSuggestions,
+          summary: deterministicSummary,
+          source: "deterministic",
+        });
       }
 
       if (!apiKey) {

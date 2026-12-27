@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSafePublicUrl } from "@/lib/security/ssrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { CURATED_ATS_EMPLOYERS, detectAtsBoardFromUrl } from "@/lib/career-intel/ats-boards";
 
 // Restrict CORS to known origins (extension and local dev)
 const extensionId = process.env.CHROME_EXTENSION_ID;
@@ -86,6 +87,14 @@ export async function POST(req: Request) {
         }
       } else if (parsedUrl.hostname.includes("glassdoor.com") || parsedUrl.hostname.includes("indeed.com")) {
         guessedCompany = parsedUrl.hostname.split(".")[0];
+      } else {
+        const atsBoard = detectAtsBoardFromUrl(url);
+        if (atsBoard) {
+          const known = CURATED_ATS_EMPLOYERS.find(
+            (e) => e.provider === atsBoard.provider && e.slug.toLowerCase() === atsBoard.slug.toLowerCase()
+          );
+          guessedCompany = known ? known.company : atsBoard.slug.replace(/[-_]+/g, " ");
+        }
       }
 
       return NextResponse.json(

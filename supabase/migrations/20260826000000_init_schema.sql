@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     linkedin_url TEXT,
     github_url TEXT,
     portfolio_url TEXT,
-    ai_settings JSONB DEFAULT '{"provider": "openai", "model": "gpt-4o"}'::jsonb,
+    ai_settings JSONB DEFAULT '{"provider": "openai", "model": "gpt-6.2-sol"}'::jsonb,
     locale TEXT DEFAULT 'en' CHECK (locale IN ('en', 'ru', 'pl')),
     theme TEXT DEFAULT 'dark' CHECK (theme IN ('dark', 'light', 'system')),
     visible_to_recruiters BOOLEAN NOT NULL DEFAULT false, -- Opt-in by default

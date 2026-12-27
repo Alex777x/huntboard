@@ -4,8 +4,8 @@ import * as React from "react";
 import {
   MapPin,
   Globe,
-  Linkedin,
-  Github,
+  Link2,
+  Code2,
   Shield,
   Eye,
   EyeOff,
@@ -307,7 +307,7 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
               <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
-                <Linkedin className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <Link2 className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                 <span>LinkedIn</span>
               </label>
               <Input
@@ -320,7 +320,7 @@ export default function ProfilePage() {
 
             <div className="space-y-2">
               <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
-                <Github className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
+                <Code2 className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                 <span>GitHub</span>
               </label>
               <Input

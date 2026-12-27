@@ -85,7 +85,7 @@ export function ApplicationDialog({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.job_title || !formData.company_name?.trim()) return;
     onSave({

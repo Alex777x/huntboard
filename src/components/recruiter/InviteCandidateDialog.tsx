@@ -111,7 +111,7 @@ export function InviteCandidateDialog({
 
   if (!isOpen || !candidate) return null;
 
-  const handleSend = async (e: React.FormEvent) => {
+  const handleSend = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
 

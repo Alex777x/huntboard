@@ -8,18 +8,29 @@ import {
   Star,
   ExternalLink,
   GripVertical,
+  Clock,
+  Repeat,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Application } from "@/types/database";
 import { safeHref } from "@/lib/utils";
 import { useI18n } from "@/components/providers/I18nProvider";
+import type { RepostAlert } from "@/lib/career-intel/repost-detector";
+import type { FollowupItem } from "@/lib/career-intel/pipeline-analytics";
 
 interface KanbanCardProps {
   application: Application;
   onEdit?: (app: Application) => void;
+  repostAlert?: RepostAlert;
+  followupAlert?: FollowupItem;
 }
 
-export const KanbanCard = React.memo(function KanbanCard({ application, onEdit }: KanbanCardProps) {
+export const KanbanCard = React.memo(function KanbanCard({
+  application,
+  onEdit,
+  repostAlert,
+  followupAlert,
+}: KanbanCardProps) {
   const { t, fmt } = useI18n();
   const {
     attributes,
@@ -112,6 +123,38 @@ export const KanbanCard = React.memo(function KanbanCard({ application, onEdit }
             {application.job_location || application.work_format}
           </span>
         </div>
+
+        {/* Quiet Intelligence Pills: Follow-up Due & Repost Guard */}
+        {(repostAlert || (followupAlert && followupAlert.level !== "ok")) && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {followupAlert && followupAlert.level !== "ok" && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                  followupAlert.level === "stale"
+                    ? "border-[#dc2626]/25 bg-[#dc2626]/10 text-[#dc2626] dark:text-[#e5484d]"
+                    : "border-[#b45309]/25 bg-[#f59e0b]/10 text-[#b45309] dark:text-[#f59e0b]"
+                }`}
+              >
+                <Clock className="h-3 w-3 stroke-[1.5]" />
+                <span>
+                  {t.applications.intel.followUp} · {followupAlert.daysElapsed}
+                  {t.dashboard.intel.daysUnit}
+                </span>
+              </span>
+            )}
+            {repostAlert && (
+              <span
+                className="inline-flex items-center gap-1 rounded-[4px] border border-black/[0.08] bg-[#f4f4f5] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#525252] dark:border-white/[0.08] dark:bg-[#232325] dark:text-[#a1a1a6]"
+                title={`${repostAlert.sourceHost} · ${repostAlert.spanDays}d span`}
+              >
+                <Repeat className="h-3 w-3 stroke-[1.5]" />
+                <span>
+                  {t.applications.intel.repost} ×{repostAlert.clusterSize}
+                </span>
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Bottom: Priority & dates */}
         <div className="mt-3 flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] pt-2 text-[11px] text-[#737373] dark:text-[#85858b]">

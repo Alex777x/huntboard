@@ -54,7 +54,7 @@ export default function RecruiterVerificationPage() {
     loadProfile();
   }, []);
 
-  const handleSendCode = async (e: React.FormEvent) => {
+  const handleSendCode = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!workEmail.includes("@")) return;
     setErrorMessage(null);
@@ -78,7 +78,7 @@ export default function RecruiterVerificationPage() {
     }
   };
 
-  const handleVerifyCode = async (e: React.FormEvent) => {
+  const handleVerifyCode = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
     setIsSubmitting(true);

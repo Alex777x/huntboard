@@ -22,7 +22,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/components/providers/I18nProvider";
-import { LATEST_CURATED_MODELS, AIProviderName, AIModelOption, isStrictTextLLM } from "@/lib/ai/types";
+import {
+  LATEST_CURATED_MODELS,
+  DEFAULT_AI_MODELS,
+  CURATED_MODELS_VERSION,
+  normalizeModelId,
+  AIProviderName,
+  AIModelOption,
+  AIModelTier,
+  isStrictTextLLM,
+} from "@/lib/ai/types";
 import { IntegrationsHubSection } from "@/components/settings/IntegrationsHubSection";
 
 interface ProviderConfig {
@@ -36,6 +45,13 @@ interface ProviderConfig {
   testError: string | null;
 }
 
+const TIER_LABELS: Record<AIModelTier, string> = {
+  flagship: "Flagship",
+  balanced: "Balanced",
+  fast: "Fast",
+  reasoning: "Reasoning",
+};
+
 const PROVIDERS: {
   id: AIProviderName;
   name: string;
@@ -48,7 +64,7 @@ const PROVIDERS: {
     id: "openai",
     name: "OpenAI",
     code: "OA",
-    defaultModel: "gpt-4o",
+    defaultModel: DEFAULT_AI_MODELS.openai,
     placeholder: "sk-proj-...",
     docUrl: "https://platform.openai.com/api-keys",
   },
@@ -56,7 +72,7 @@ const PROVIDERS: {
     id: "gemini",
     name: "Google Gemini",
     code: "GM",
-    defaultModel: "gemini-2.0-flash",
+    defaultModel: DEFAULT_AI_MODELS.gemini,
     placeholder: "AIzaSy...",
     docUrl: "https://aistudio.google.com/app/apikey",
   },
@@ -64,7 +80,7 @@ const PROVIDERS: {
     id: "anthropic",
     name: "Anthropic Claude",
     code: "AN",
-    defaultModel: "claude-3-7-sonnet-20250219",
+    defaultModel: DEFAULT_AI_MODELS.anthropic,
     placeholder: "sk-ant-...",
     docUrl: "https://console.anthropic.com/settings/keys",
   },
@@ -82,7 +98,7 @@ export default function SettingsPage() {
   const [configs, setConfigs] = React.useState<Record<AIProviderName, ProviderConfig>>({
     openai: {
       apiKey: "",
-      selectedModel: "gpt-4o",
+      selectedModel: DEFAULT_AI_MODELS.openai,
       customModel: "",
       availableModels: LATEST_CURATED_MODELS.openai,
       isFetchingModels: false,
@@ -92,7 +108,7 @@ export default function SettingsPage() {
     },
     gemini: {
       apiKey: "",
-      selectedModel: "gemini-2.0-flash",
+      selectedModel: DEFAULT_AI_MODELS.gemini,
       customModel: "",
       availableModels: LATEST_CURATED_MODELS.gemini,
       isFetchingModels: false,
@@ -102,7 +118,7 @@ export default function SettingsPage() {
     },
     anthropic: {
       apiKey: "",
-      selectedModel: "claude-3-7-sonnet-20250219",
+      selectedModel: DEFAULT_AI_MODELS.anthropic,
       customModel: "",
       availableModels: LATEST_CURATED_MODELS.anthropic,
       isFetchingModels: false,
@@ -135,23 +151,41 @@ export default function SettingsPage() {
 
       setTelegramChatId(localStorage.getItem("huntboard_telegram_chat_id") || "");
 
+      // Check curated catalog version and migrate retired cached models cleanly
+      const savedVersion = localStorage.getItem("huntboard_ai_models_version");
+      const isCatalogStale = savedVersion !== CURATED_MODELS_VERSION;
+
       // Load multi-models
       const rawModels = localStorage.getItem("huntboard_ai_selected_models");
       const multiModels: Record<string, string> = rawModels ? JSON.parse(rawModels) : {};
       const legacyModel = localStorage.getItem("huntboard_ai_model") || "";
 
       // Load cached model lists from previous API fetches and filter out non-text models
-      const rawCachedModels = localStorage.getItem("huntboard_ai_cached_models");
+      const rawCachedModels = isCatalogStale
+        ? null
+        : localStorage.getItem("huntboard_ai_cached_models");
       const cachedModelsMap: Record<string, AIModelOption[]> = rawCachedModels
         ? JSON.parse(rawCachedModels)
         : {};
 
+      if (isCatalogStale) {
+        localStorage.setItem("huntboard_ai_models_version", CURATED_MODELS_VERSION);
+        localStorage.setItem(
+          "huntboard_ai_cached_models",
+          JSON.stringify(LATEST_CURATED_MODELS)
+        );
+      }
+
+      const upgradedModelsMap: Record<string, string> = {};
+
       setConfigs((prev) => {
         const next = { ...prev };
         (Object.keys(next) as AIProviderName[]).forEach((p) => {
-          const model =
+          const rawSelected =
             multiModels[p] ||
             (p === savedActive && legacyModel ? legacyModel : next[p].selectedModel);
+          const model = normalizeModelId(p, rawSelected);
+          upgradedModelsMap[p] = model;
           const rawCached = cachedModelsMap[p] || LATEST_CURATED_MODELS[p] || [];
 
           const sanitizedList = rawCached.filter((m) =>
@@ -166,6 +200,14 @@ export default function SettingsPage() {
         });
         return next;
       });
+
+      if (isCatalogStale) {
+        localStorage.setItem("huntboard_ai_selected_models", JSON.stringify(upgradedModelsMap));
+        localStorage.setItem(
+          "huntboard_ai_model",
+          upgradedModelsMap[savedActive] || DEFAULT_AI_MODELS[savedActive]
+        );
+      }
 
       // Fetch masked key status from server-side encrypted storage
       fetch("/api/settings/secrets")
@@ -367,6 +409,7 @@ export default function SettingsPage() {
     // Persist only non-sensitive model preferences in localStorage (never raw API keys)
     localStorage.removeItem("huntboard_ai_keys");
     localStorage.removeItem("huntboard_api_key");
+    localStorage.setItem("huntboard_ai_models_version", CURATED_MODELS_VERSION);
     localStorage.setItem("huntboard_ai_selected_models", JSON.stringify(modelsMap));
     localStorage.setItem("huntboard_ai_cached_models", JSON.stringify(cachedModelsMap));
     localStorage.setItem("huntboard_ai_provider", active);
@@ -442,6 +485,27 @@ export default function SettingsPage() {
       setTelegramError(err.message || t.integrations.testTelegramError);
     } finally {
       setIsTestingTelegram(false);
+    }
+  };
+
+  const handleResetProviderModels = (p: AIProviderName) => {
+    const defaults = LATEST_CURATED_MODELS[p];
+    const defaultModel = DEFAULT_AI_MODELS[p];
+    updateProviderConfig(p, {
+      availableModels: defaults,
+      selectedModel: defaultModel,
+      customModel: "",
+      testError: null,
+      testSuccessMessage: null,
+    });
+    try {
+      const existingRaw = localStorage.getItem("huntboard_ai_cached_models");
+      const map = existingRaw ? JSON.parse(existingRaw) : {};
+      map[p] = defaults;
+      localStorage.setItem("huntboard_ai_cached_models", JSON.stringify(map));
+      localStorage.setItem("huntboard_ai_models_version", CURATED_MODELS_VERSION);
+    } catch (e) {
+      console.error("Failed to reset cached models:", e);
     }
   };
 
@@ -543,8 +607,8 @@ export default function SettingsPage() {
           <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
             Model providers & API credentials
           </h2>
-          <span className="text-xs text-[#737373] dark:text-[#85858b]">
-            Text generation models only
+          <span className="font-mono text-xs tabular-nums text-[#737373] dark:text-[#85858b]">
+            {t.settings.catalogVersion} · {CURATED_MODELS_VERSION}
           </span>
         </div>
 
@@ -659,35 +723,48 @@ export default function SettingsPage() {
 
                 {/* Model Selection with Persistent Live List & Refresh Button */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
                       <Cpu className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
                       <span>Text generation models ({p.name})</span>
                     </label>
 
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={config.isFetchingModels}
-                      onClick={() => handleFetchLiveModels(p.id)}
-                      className="h-8 px-2 text-xs text-[#0f766e] dark:text-[#2dd4bf]"
-                    >
-                      <RefreshCw
-                        className={`h-3.5 w-3.5 stroke-[1.5] ${
-                          config.isFetchingModels ? "animate-spin" : ""
-                        }`}
-                      />
-                      <span>
-                        {config.isFetchingModels ? "Fetching models..." : "Refresh live models"}
-                      </span>
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleResetProviderModels(p.id)}
+                        className="h-8 px-2 text-xs text-[#737373] hover:text-[#171717] dark:text-[#85858b] dark:hover:text-[#ededed]"
+                      >
+                        <span>{t.settings.resetModels}</span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={config.isFetchingModels}
+                        onClick={() => handleFetchLiveModels(p.id)}
+                        className="h-8 px-2 text-xs text-[#0f766e] dark:text-[#2dd4bf]"
+                      >
+                        <RefreshCw
+                          className={`h-3.5 w-3.5 stroke-[1.5] ${
+                            config.isFetchingModels ? "animate-spin" : ""
+                          }`}
+                        />
+                        <span>
+                          {config.isFetchingModels ? "Fetching models..." : "Refresh live models"}
+                        </span>
+                      </Button>
+                    </div>
                   </div>
 
                   {/* Grid of Available Models */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     {config.availableModels.slice(0, 12).map((m) => {
                       const isSelected = config.selectedModel === m.id;
+                      const tierLabel = m.tier ? TIER_LABELS[m.tier] : null;
                       return (
                         <button
                           key={m.id}
@@ -695,24 +772,47 @@ export default function SettingsPage() {
                           onClick={() => {
                             updateProviderConfig(p.id, { selectedModel: m.id });
                           }}
-                          className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs ${
+                          className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs flex flex-col gap-1.5 ${
                             isSelected
                               ? "border-[#0f766e] bg-[#0f766e]/[0.08] text-[#171717] dark:border-[#2dd4bf] dark:bg-[#2dd4bf]/[0.08] dark:text-[#ededed]"
                               : "border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5]/60 dark:bg-[#232325]/60 text-[#525252] dark:text-[#a1a1a6] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono tabular-nums font-medium text-[#171717] dark:text-[#ededed] truncate">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-medium text-[#171717] dark:text-[#ededed] truncate">
                               {m.name || m.id}
                             </span>
-                            {m.isLatest && (
-                              <span className="text-[11px] font-medium text-[#0f766e] dark:text-[#2dd4bf] shrink-0">
-                                Flagship
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {tierLabel && (
+                                <span
+                                  className={`text-[11px] font-medium px-1.5 py-0.5 rounded-[4px] border ${
+                                    m.tier === "flagship"
+                                      ? "border-[#0f766e]/25 bg-[#0f766e]/10 text-[#0f766e] dark:border-[#2dd4bf]/25 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]"
+                                      : "border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#19191b] text-[#525252] dark:text-[#a1a1a6]"
+                                  }`}
+                                >
+                                  {tierLabel}
+                                </span>
+                              )}
+                              {!tierLabel && m.isLatest && (
+                                <span className="text-[11px] font-medium text-[#0f766e] dark:text-[#2dd4bf]">
+                                  Latest
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] text-[#737373] dark:text-[#85858b] truncate">
+                              {m.id}
+                            </span>
+                            {m.contextWindow && (
+                              <span className="font-mono text-[11px] tabular-nums text-[#737373] dark:text-[#85858b] shrink-0">
+                                {m.contextWindow}
                               </span>
                             )}
                           </div>
                           {m.description && (
-                            <div className="text-[11px] text-[#737373] dark:text-[#85858b] mt-1 line-clamp-1">
+                            <div className="text-[11px] text-[#525252] dark:text-[#a1a1a6] line-clamp-1">
                               {m.description}
                             </div>
                           )}
@@ -724,7 +824,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => updateProviderConfig(p.id, { selectedModel: "custom" })}
-                      className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs ${
+                      className={`rounded-[8px] border p-3 text-left transition-colors duration-150 text-xs flex flex-col gap-1.5 ${
                         config.selectedModel === "custom"
                           ? "border-[#0f766e] bg-[#0f766e]/[0.08] text-[#171717] dark:border-[#2dd4bf] dark:bg-[#2dd4bf]/[0.08] dark:text-[#ededed]"
                           : "border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5]/60 dark:bg-[#232325]/60 text-[#525252] dark:text-[#a1a1a6] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]"
@@ -733,7 +833,7 @@ export default function SettingsPage() {
                       <div className="font-medium text-[#171717] dark:text-[#ededed]">
                         Custom model ID
                       </div>
-                      <div className="text-[11px] text-[#737373] dark:text-[#85858b] mt-1">
+                      <div className="text-[11px] text-[#737373] dark:text-[#85858b]">
                         Specify any model identifier
                       </div>
                     </button>
@@ -745,7 +845,7 @@ export default function SettingsPage() {
                       <Input
                         value={config.customModel}
                         onChange={(e) => updateProviderConfig(p.id, { customModel: e.target.value })}
-                        placeholder="e.g. gpt-4o, gemini-2.0-flash"
+                        placeholder="e.g. gpt-6.2-sol, gemini-3.8-flash, claude-sonnet-5-6"
                         className="text-xs font-mono tabular-nums h-9"
                       />
                     </div>

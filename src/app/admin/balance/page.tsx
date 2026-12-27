@@ -53,7 +53,7 @@ export default function AdminBalancePage() {
     fetchData();
   }, [supabase]);
 
-  const handleTopup = async (e: React.FormEvent) => {
+  const handleTopup = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const count = parseInt(tokensToAdd);
     if (!count || count <= 0 || !selectedUserId) return;

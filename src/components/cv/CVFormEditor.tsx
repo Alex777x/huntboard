@@ -24,6 +24,7 @@ import { Card } from "@/components/ui/card";
 import { CVData, ExperienceItem } from "@/types/cv";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { CVSecondaryTabs } from "@/components/cv/CVSecondaryTabs";
+import { AIProviderName, DEFAULT_AI_MODELS, normalizeModelId } from "@/lib/ai/types";
 
 interface CVFormEditorProps {
   cvData: CVData;
@@ -61,11 +62,14 @@ export function CVFormEditor({ cvData, onChange, onSaveVersion }: CVFormEditorPr
   const [selectedSkillsToAdd, setSelectedSkillsToAdd] = React.useState<string[]>([]);
 
   const getSavedAISettings = () => {
-    if (typeof window === "undefined") return { apiKey: "", provider: "openai", model: "gpt-4o" };
+    if (typeof window === "undefined") {
+      return { apiKey: "", provider: "openai", model: DEFAULT_AI_MODELS.openai };
+    }
+    const provider = (localStorage.getItem("huntboard_ai_provider") || "openai") as AIProviderName;
     return {
       apiKey: "",
-      provider: localStorage.getItem("huntboard_ai_provider") || "openai",
-      model: localStorage.getItem("huntboard_ai_model") || "gpt-4o",
+      provider,
+      model: normalizeModelId(provider, localStorage.getItem("huntboard_ai_model")),
     };
   };
 

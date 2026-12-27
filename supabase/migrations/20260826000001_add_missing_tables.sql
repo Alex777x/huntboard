@@ -33,5 +33,7 @@ CREATE TABLE IF NOT EXISTS public.feedback_tickets (
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedback_tickets ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can manage own events" ON public.events;
 CREATE POLICY "Users can manage own events" ON public.events FOR ALL USING (auth.uid() = profile_id);
+DROP POLICY IF EXISTS "Users can manage own feedback" ON public.feedback_tickets;
 CREATE POLICY "Users can manage own feedback" ON public.feedback_tickets FOR ALL USING (auth.uid() = profile_id);

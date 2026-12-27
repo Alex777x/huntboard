@@ -5,7 +5,9 @@ import {
   ATSScoreResponse,
   CoverLetterRequest,
   CoverLetterResponse,
+  DEFAULT_AI_MODELS,
 } from "./types";
+import { extractJdSkills, canonicalizeSkill } from "../career-intel/skill-gap";
 
 const ATSScoreOutputSchema = z.object({
   score: z.number().min(0).max(100),
@@ -105,7 +107,7 @@ ${jobDescription}`;
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: "gpt-4o",
+          model: DEFAULT_AI_MODELS.openai,
           response_format: { type: "json_object" },
           messages: [{ role: "user", content: prompt }],
           temperature: 0.2,
@@ -158,7 +160,7 @@ Job requirements: ${jobDescription}`;
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: "gpt-4o",
+          model: DEFAULT_AI_MODELS.openai,
           messages: [{ role: "user", content: prompt }],
           temperature: 0.7,
         }),
@@ -177,59 +179,66 @@ Job requirements: ${jobDescription}`;
   }
 
   private heuristicATSAnalysis(cvText: string, jobDescription: string): ATSScoreResponse {
-    const commonKeywords = [
-      "typescript",
-      "javascript",
-      "react",
-      "next.js",
-      "node.js",
-      "postgresql",
-      "sql",
-      "supabase",
-      "tailwind",
-      "docker",
-      "git",
-      "graphql",
-      "rest",
-      "vitest",
-      "jest",
-      "playwright",
-      "aws",
-      "ci/cd",
-      "api",
-      "python",
-    ];
+    const extracted = extractJdSkills(jobDescription || "");
+    if (extracted.all.length === 0) {
+      return {
+        score: 0,
+        matchPercentage: 0,
+        matchedSkills: [],
+        missingSkills: [],
+        actionableSuggestions: [
+          "Paste a job description containing specific technical skills or requirements to run an accurate match.",
+        ],
+        summary: "No recognized technical keywords were found in the provided job description.",
+      };
+    }
 
+    const cvExtracted = extractJdSkills(cvText || "");
+    const cvCanonicalSet = new Set(
+      [...cvExtracted.all].map((skill) => canonicalizeSkill(skill).toLowerCase())
+    );
     const cvLower = (cvText || "").toLowerCase();
-    const jobLower = (jobDescription || "").toLowerCase();
 
     const matched: string[] = [];
     const missing: string[] = [];
 
-    commonKeywords.forEach((kw) => {
-      if (jobLower.includes(kw)) {
-        if (cvLower.includes(kw)) {
-          matched.push(kw.charAt(0).toUpperCase() + kw.slice(1));
-        } else {
-          missing.push(kw.charAt(0).toUpperCase() + kw.slice(1));
-        }
+    for (const skill of extracted.required) {
+      const canonical = canonicalizeSkill(skill);
+      if (cvCanonicalSet.has(canonical.toLowerCase()) || cvLower.includes(canonical.toLowerCase())) {
+        matched.push(canonical);
+      } else {
+        missing.push(canonical);
       }
+    }
+
+    const prefMatched = extracted.preferred.filter((skill) => {
+      const canonical = canonicalizeSkill(skill);
+      return cvCanonicalSet.has(canonical.toLowerCase()) || cvLower.includes(canonical.toLowerCase());
     });
 
-    const totalRelevant = matched.length + missing.length;
-    const ratio = totalRelevant > 0 ? matched.length / totalRelevant : 0.85;
-    const score = Math.min(98, Math.max(70, Math.round(ratio * 100)));
+    const reqTotal = extracted.required.length;
+    const reqPct = reqTotal > 0 ? (matched.length / reqTotal) * 100 : 100;
+    const prefTotal = extracted.preferred.length;
+    const prefPct = prefTotal > 0 ? (prefMatched.length / prefTotal) * 100 : reqPct;
+    const score = Math.max(0, Math.min(100, Math.round(reqPct * 0.8 + prefPct * 0.2)));
+
+    const actionableSuggestions: string[] = [];
+    if (missing.length > 0) {
+      actionableSuggestions.push(
+        `Address missing required skills where you have real experience: ${missing.slice(0, 5).join(", ")}.`
+      );
+    }
+    actionableSuggestions.push(
+      "Include measurable impact metrics (latency ms, throughput, conversion %, or cost savings) in recent bullets."
+    );
 
     return {
       score,
-      matchPercentage: score,
-      matchedSkills: matched.length > 0 ? matched : ["TypeScript", "Next.js 15", "PostgreSQL", "Tailwind CSS"],
-      missingSkills: missing.length > 0 ? missing : ["GraphQL Federation"],
-      actionableSuggestions: [
-        "Include measurable impact metrics (e.g. latency reduction, test coverage percentages).",
-        "Add explicit mentions of state management and architectural decisions.",
-      ],
-      summary: `Your profile demonstrates a ${score}% strong alignment with the technical requirements.`,
+      matchPercentage: Math.round(reqPct),
+      matchedSkills: matched,
+      missingSkills: missing,
+      actionableSuggestions,
+      summary: `Deterministic match: ${score}/100 overall (${matched.length}/${reqTotal} required skills matched).`,
     };
   }
 }

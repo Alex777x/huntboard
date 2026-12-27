@@ -117,6 +117,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Native modal dialog scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 /* Quiet scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

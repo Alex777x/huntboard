@@ -17,6 +17,11 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 import { Application } from "@/types/database";
+import {
+  computeFollowupCadence,
+  computePipelineVelocity,
+} from "@/lib/career-intel/pipeline-analytics";
+import { PipelineIntelRow } from "@/components/dashboard/PipelineIntelRow";
 
 interface PendingInviteRow {
   id: string;
@@ -29,6 +34,7 @@ interface PendingInviteRow {
 export default function SeekerDashboardPage() {
   const { t, fmt } = useI18n();
   const [loading, setLoading] = React.useState(true);
+  const [applications, setApplications] = React.useState<Application[]>([]);
   const [stats, setStats] = React.useState({
     activeApplications: 0,
     interviewRate: 0,
@@ -62,7 +68,7 @@ export default function SeekerDashboardPage() {
           supabase
             .from("applications")
             .select(
-              "id, status, next_interview_at, job_title, company_id, company_name, created_at"
+              "id, status, next_interview_at, job_title, company_id, company_name, applied_at, updated_at, salary_min, salary_max, salary_currency, created_at"
             )
             .eq("profile_id", user.id)
             .limit(200),
@@ -80,6 +86,7 @@ export default function SeekerDashboardPage() {
         ]);
 
         const apps: Application[] = (appsRes.data as Application[]) || [];
+        setApplications(apps);
         const activeApps = apps.filter(
           (a) => !["rejected", "withdrawn", "no_response"].includes(a.status)
         );
@@ -98,17 +105,11 @@ export default function SeekerDashboardPage() {
           }
         });
 
-        const totalApplied =
-          stages.applied + stages.phone_screen + stages.interview + stages.offer;
-        const totalInterviews = stages.interview + stages.offer;
-        const interviewRate =
-          totalApplied > 0 ? (totalInterviews / totalApplied) * 100 : 0;
-
         const interviews = apps.filter((a) => a.status === "interview");
 
         setStats({
           activeApplications: activeApps.length,
-          interviewRate,
+          interviewRate: computePipelineVelocity(apps).interviewRatePct,
           offersReceived: offers.length,
           tokens: tokensRes.data?.tokens_remaining || 0,
           stages,
@@ -125,6 +126,16 @@ export default function SeekerDashboardPage() {
   }, []);
 
   const totalFunnel = Object.values(stats.stages).reduce((a, b) => a + b, 0);
+
+  const velocity = React.useMemo(
+    () => computePipelineVelocity(applications),
+    [applications]
+  );
+
+  const followups = React.useMemo(
+    () => computeFollowupCadence(applications),
+    [applications]
+  );
 
   // Neutral graphite steps for early stages; single signal accent for active conversion (Interview / Offer)
   const funnelStages = [
@@ -460,6 +471,9 @@ export default function SeekerDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Career Intelligence Row: Cadence/Velocity & All-in Compensation */}
+      <PipelineIntelRow velocity={velocity} followups={followups} />
     </div>
   );
 }

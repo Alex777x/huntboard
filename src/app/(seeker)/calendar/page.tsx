@@ -108,7 +108,7 @@ export default function CalendarPage() {
     setIsDialogOpen(true);
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title || !companyName) return;
 

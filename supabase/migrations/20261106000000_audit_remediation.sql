@@ -216,6 +216,7 @@ SELECT
 FROM public.profiles
 WHERE visible_to_recruiters = true AND role = 'seeker';
 
+REVOKE ALL ON public.recruiter_visible_profiles FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.recruiter_visible_profiles TO authenticated;
 
 -- Safe RPC for seekers to fetch their received invites with sender name & job details

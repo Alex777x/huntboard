@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Application } from "@/types/database";
-import { InterviewPrepResponse } from "@/lib/ai/types";
+import { AIProviderName, DEFAULT_AI_MODELS, InterviewPrepResponse, normalizeModelId } from "@/lib/ai/types";
 import { useI18n } from "@/components/providers/I18nProvider";
 
 interface CoverLetterDialogProps {
@@ -40,11 +40,14 @@ export function CoverLetterDialog({
   const [prepData, setPrepData] = React.useState<InterviewPrepResponse | null>(null);
 
   const getSavedAISettings = () => {
-    if (typeof window === "undefined") return { apiKey: "", provider: "openai", model: "gpt-4o" };
+    if (typeof window === "undefined") {
+      return { apiKey: "", provider: "openai", model: DEFAULT_AI_MODELS.openai };
+    }
+    const provider = (localStorage.getItem("huntboard_ai_provider") || "openai") as AIProviderName;
     return {
       apiKey: "",
-      provider: localStorage.getItem("huntboard_ai_provider") || "openai",
-      model: localStorage.getItem("huntboard_ai_model") || "gpt-4o",
+      provider,
+      model: normalizeModelId(provider, localStorage.getItem("huntboard_ai_model")),
     };
   };
 

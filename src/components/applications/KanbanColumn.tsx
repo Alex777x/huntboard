@@ -12,11 +12,15 @@ import { Button } from "@/components/ui/button";
 import { KanbanCard } from "@/components/applications/KanbanCard";
 import { Application, ApplicationStatus } from "@/types/database";
 import { useI18n } from "@/components/providers/I18nProvider";
+import type { RepostAlert } from "@/lib/career-intel/repost-detector";
+import type { FollowupItem } from "@/lib/career-intel/pipeline-analytics";
 
 interface KanbanColumnProps {
   id: ApplicationStatus;
   title: string;
   applications: Application[];
+  repostAlerts?: Record<string, RepostAlert>;
+  followupById?: Record<string, FollowupItem>;
   onAddClick?: (status: ApplicationStatus) => void;
   onAddCard?: (status: ApplicationStatus) => void;
   onEditCard?: (app: Application) => void;
@@ -36,6 +40,8 @@ export const KanbanColumn = React.memo(function KanbanColumn({
   id,
   title,
   applications,
+  repostAlerts,
+  followupById,
   onAddClick,
   onAddCard,
   onEditCard,
@@ -92,6 +98,8 @@ export const KanbanColumn = React.memo(function KanbanColumn({
               key={app.id}
               application={app}
               onEdit={onEditCard}
+              repostAlert={repostAlerts?.[app.id]}
+              followupAlert={followupById?.[app.id]}
             />
           ))}
         </SortableContext>

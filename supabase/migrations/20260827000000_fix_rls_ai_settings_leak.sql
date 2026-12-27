@@ -33,11 +33,13 @@ SELECT
 FROM public.profiles
 WHERE visible_to_recruiters = true;
 
--- Step 3: Grant recruiters access to the view
+-- Step 3: Lock down view privileges (read-only for authenticated users only)
+REVOKE ALL ON public.recruiter_visible_profiles FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.recruiter_visible_profiles TO authenticated;
 
 -- Step 4: Ensure the base profiles table ONLY allows own-row access
 -- No cross-user SELECT is permitted — recruiters must use the view above
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
 CREATE POLICY "Users can view own profile" ON public.profiles
     FOR SELECT USING (auth.uid() = id);
 

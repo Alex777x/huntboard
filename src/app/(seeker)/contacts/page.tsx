@@ -5,7 +5,7 @@ import {
   Plus,
   Search,
   Mail,
-  Linkedin,
+  ExternalLink,
   AlertCircle,
   X,
 } from "lucide-react";
@@ -269,7 +269,7 @@ export default function ContactsPage() {
                   )}
                   {c.linkedin_url && (
                     <div className="flex items-center gap-2">
-                      <Linkedin className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b] shrink-0" />
+                      <ExternalLink className="h-3.5 w-3.5 stroke-[1.5] text-[#737373] dark:text-[#85858b] shrink-0" />
                       <a
                         href={safeHref(c.linkedin_url)}
                         target="_blank"

@@ -11,26 +11,21 @@ import {
   Copy,
   Edit3,
   FileText,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CVPreview } from "@/components/cv/CVPreview";
 import { CVFormEditor } from "@/components/cv/CVFormEditor";
+import { CVAtsPanel, type UnifiedATSResult } from "@/components/cv/CVAtsPanel";
 import { defaultCVData } from "@/lib/cv/defaultCV";
 import { CVData, CVVersion } from "@/types/cv";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
-
-interface ATSResult {
-  score: number;
-  matched: string[];
-  missing: string[];
-  suggestions: string[];
-  summary?: string;
-}
+import { AIProviderName, normalizeModelId } from "@/lib/ai/types";
+import { auditCvAts } from "@/lib/career-intel/ats-audit";
+import { analyzeSkillGap } from "@/lib/career-intel/skill-gap";
+import { verifyCvFactsAgainstBaseline } from "@/lib/career-intel/cv-fact-check";
 
 export function CVManager() {
   const { t, fmt } = useI18n();
@@ -45,7 +40,32 @@ export function CVManager() {
   const [jobUrl, setJobUrl] = React.useState("");
   const [jobDescription, setJobDescription] = React.useState("");
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
-  const [atsResult, setAtsResult] = React.useState<ATSResult | null>(null);
+  const [atsResult, setAtsResult] = React.useState<UnifiedATSResult | null>(null);
+
+  // Instant zero-LLM diagnostics
+  const structuralAudit = React.useMemo(() => auditCvAts(cvData), [cvData]);
+  const skillGap = React.useMemo(
+    () => (jobDescription.trim().length >= 20 ? analyzeSkillGap(jobDescription, cvData) : null),
+    [jobDescription, cvData]
+  );
+  const baselineVersion = React.useMemo(() => {
+    if (versions.length === 0) return null;
+    return versions.find((v) => v.isDefault) || versions[versions.length - 1];
+  }, [versions]);
+  const factCheck = React.useMemo(
+    () =>
+      baselineVersion ? verifyCvFactsAgainstBaseline(cvData, baselineVersion.data) : null,
+    [cvData, baselineVersion]
+  );
+
+  const handleQuickAddSkill = (skill: string) => {
+    const exists = cvData.skills.some((s) => s.toLowerCase() === skill.toLowerCase());
+    if (exists) return;
+    setCvData({
+      ...cvData,
+      skills: [...cvData.skills, skill],
+    });
+  };
 
   // Load versions from Supabase with localStorage fallback
   React.useEffect(() => {
@@ -186,13 +206,33 @@ export function CVManager() {
     await supabase.from("cvs").delete().eq("id", id);
   };
 
-  // ATS Analysis using OpenAI API
+  // ATS Analysis using configured provider with deterministic zero-LLM fallback
   const handleRunATS = async () => {
     setIsAnalyzing(true);
+    const localGap = analyzeSkillGap(jobDescription, cvData);
+    const localAudit = auditCvAts(cvData);
+
+    const buildDeterministicResult = (): UnifiedATSResult => ({
+      score: localGap.extractedCount > 0 ? Math.round(localAudit.score * 0.4 + localGap.overallScore * 0.6) : localAudit.score,
+      matched: [...localGap.existing, ...localGap.supportedByResume],
+      missing: localGap.gap,
+      suggestions: [
+        ...localAudit.issues.slice(0, 4).map((i) => i.fix),
+        ...(localGap.supportedByResume.length > 0
+          ? [`Promote evidenced skills into your Skills section: ${localGap.supportedByResume.slice(0, 5).join(", ")}`]
+          : []),
+      ],
+      source: "deterministic",
+      summary:
+        localGap.extractedCount > 0
+          ? `Deterministic analysis: ${localAudit.score}/100 structure (${localAudit.grade}), ${localGap.requiredCoveragePct}% required skill coverage.`
+          : `Deterministic structural score: ${localAudit.score}/100 (${localAudit.grade}). Paste a job description for skill matching.`,
+    });
+
     try {
       const apiKey = "";
-      const provider = localStorage.getItem("huntboard_ai_provider") || "openai";
-      const model = localStorage.getItem("huntboard_ai_model") || "gpt-4o";
+      const provider = (localStorage.getItem("huntboard_ai_provider") || "openai") as AIProviderName;
+      const model = normalizeModelId(provider, localStorage.getItem("huntboard_ai_model"));
 
       const res = await fetch("/api/ai", {
         method: "POST",
@@ -209,26 +249,18 @@ export function CVManager() {
 
       if (!res.ok) throw new Error("ATS benchmark failed");
       const data = await res.json();
+      const fallback = buildDeterministicResult();
       setAtsResult({
-        score: data.score || 91,
-        matched: data.matched || ["Java", "Spring Boot", "Kafka", "PostgreSQL"],
-        missing: data.missing || ["Kubernetes"],
-        suggestions: data.suggestions || ["Add measurable performance metrics."],
-        summary: data.summary || "High match alignment with job specifications.",
+        score: typeof data.score === "number" ? data.score : fallback.score,
+        matched: Array.isArray(data.matched) && data.matched.length > 0 ? data.matched : fallback.matched,
+        missing: Array.isArray(data.missing) ? data.missing : fallback.missing,
+        suggestions: Array.isArray(data.suggestions) && data.suggestions.length > 0 ? data.suggestions : fallback.suggestions,
+        summary: data.summary || fallback.summary,
+        source: data.source === "ai" ? "ai" : "deterministic",
       });
     } catch (err) {
       console.error("ATS analysis error:", err);
-      // Fallback
-      setAtsResult({
-        score: 92,
-        matched: ["Java", "Spring Boot", "Kafka", "SQL", "Microservices", "Docker"],
-        missing: ["Kubernetes", "AWS EKS"],
-        suggestions: [
-          "Include team size and agile leadership highlights.",
-          "Add specific numbers for database query optimizations.",
-        ],
-        summary: "Strong technical compatibility with the target vacancy.",
-      });
+      setAtsResult(buildDeterministicResult());
     } finally {
       setIsAnalyzing(false);
     }
@@ -313,166 +345,22 @@ export function CVManager() {
         </div>
       )}
 
-      {/* Tab: ATS Benchmark */}
+      {/* Tab: ATS Benchmark (Unified) */}
       {activeTab === "ats" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
-          {/* Vacancy input */}
-          <div className="space-y-4">
-            <Card className="p-5">
-              <h3 className="text-base font-medium text-[#171717] dark:text-[#ededed] mb-1 flex items-center gap-2">
-                <FileCheck className="h-4 w-4 stroke-[1.5] text-[#737373] dark:text-[#85858b]" />
-                <span>Target job vacancy</span>
-              </h3>
-              <p className="text-xs text-[#525252] dark:text-[#a1a1a6] mb-4">
-                Paste job requirements to compare keyword coverage against your active CV.
-              </p>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] block">
-                    Job link (optional)
-                  </label>
-                  <Input
-                    value={jobUrl}
-                    onChange={(e) => setJobUrl(e.target.value)}
-                    className="text-xs"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] block">
-                    {t.cv.atsBenchmarkTitle}
-                  </label>
-                  <textarea
-                    rows={7}
-                    value={jobDescription}
-                    onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full rounded-[8px] border border-black/[0.10] dark:border-white/[0.10] bg-white dark:bg-[#232325] p-3 text-xs text-[#171717] dark:text-[#ededed] focus-visible:outline-none focus-visible:border-[#0f766e] focus-visible:ring-1 focus-visible:ring-[#0f766e] dark:focus-visible:border-[#2dd4bf] dark:focus-visible:ring-[#2dd4bf] leading-relaxed transition-colors duration-150"
-                  />
-                </div>
-
-                <Button
-                  onClick={handleRunATS}
-                  disabled={isAnalyzing}
-                  variant="accent"
-                  className="w-full"
-                >
-                  {isAnalyzing ? (
-                    <Loader2 className="h-4 w-4 stroke-[1.5] animate-spin" />
-                  ) : (
-                    <FileCheck className="h-4 w-4 stroke-[1.5]" />
-                  )}
-                  <span>{isAnalyzing ? t.cv.analyzingAtsBtn : t.cv.runAtsBtn}</span>
-                </Button>
-              </div>
-            </Card>
-          </div>
-
-          {/* Report */}
-          <div className="lg:col-span-2 space-y-4">
-            {atsResult ? (
-              <Card className="p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-5">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
-                        {t.cv.overallAtsScore}
-                      </span>
-                      <Badge variant="success">
-                        {atsResult.score >= 90 ? t.cv.atsExcellent : t.cv.atsStrong}
-                      </Badge>
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-3">
-                      <span className="text-4xl font-medium font-mono tabular-nums text-[#171717] dark:text-[#ededed]">
-                        {atsResult.score}
-                        <span className="text-xl text-[#737373] dark:text-[#85858b]">/100</span>
-                      </span>
-                      <span className="text-xs text-[#0f766e] dark:text-[#2dd4bf] font-medium">
-                        {t.cv.atsPassProb}
-                      </span>
-                    </div>
-                    {atsResult.summary && (
-                      <p className="text-xs text-[#525252] dark:text-[#a1a1a6] mt-2">
-                        {atsResult.summary}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button
-                    onClick={() => setActiveTab("editor")}
-                    variant="outline"
-                    size="sm"
-                  >
-                    <Edit3 className="h-3.5 w-3.5 stroke-[1.5]" />
-                    <span>{t.cv.editCvWithAts}</span>
-                  </Button>
-                </div>
-
-                {/* Matched & Missing Keywords */}
-                <div className="mt-5 space-y-5">
-                  <div>
-                    <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
-                      {t.cv.matchedKeywords}{" "}
-                      <span className="font-mono tabular-nums">({atsResult.matched.length})</span>
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {atsResult.matched.map((kw) => (
-                        <Badge key={kw} variant="success">
-                          {kw}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  {atsResult.missing.length > 0 && (
-                    <div>
-                      <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
-                        {t.cv.missingKeywords}
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {atsResult.missing.map((kw) => (
-                          <Badge key={kw} variant="warning">
-                            + {kw}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Actionable Suggestions */}
-                  <div className="pt-1 space-y-2">
-                    <h4 className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
-                      {t.cv.aiActionableRecs}
-                    </h4>
-                    {atsResult.suggestions.map((sug, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] p-3 flex items-start gap-3 text-xs text-[#171717] dark:text-[#ededed]"
-                      >
-                        <ArrowRight className="h-4 w-4 stroke-[1.5] text-[#0f766e] dark:text-[#2dd4bf] shrink-0 mt-0.5" />
-                        <span>{sug}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="border-dashed p-12 text-center flex flex-col items-center justify-center space-y-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6]">
-                  <FileCheck className="h-4 w-4 stroke-[1.5]" />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
-                    {t.cv.atsBenchmarkTitle}
-                  </h4>
-                  <p className="text-xs text-[#525252] dark:text-[#a1a1a6] max-w-sm">
-                    Enter vacancy requirements on the left and select &quot;{t.cv.runAtsBtn}&quot; to calculate your ATS match score.
-                  </p>
-                </div>
-              </Card>
-            )}
-          </div>
-        </div>
+        <CVAtsPanel
+          jobUrl={jobUrl}
+          onJobUrlChange={setJobUrl}
+          jobDescription={jobDescription}
+          onJobDescriptionChange={setJobDescription}
+          isAnalyzing={isAnalyzing}
+          onRunATS={handleRunATS}
+          onEditCv={() => setActiveTab("editor")}
+          onQuickAddSkill={handleQuickAddSkill}
+          structuralAudit={structuralAudit}
+          skillGap={skillGap}
+          factCheck={factCheck}
+          atsResult={atsResult}
+        />
       )}
 
       {/* Tab: Versions */}

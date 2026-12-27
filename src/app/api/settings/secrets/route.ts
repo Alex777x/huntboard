@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { encryptApiKey, decryptApiKey } from "@/lib/ai/crypto";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { AIProviderName, DEFAULT_AI_MODELS, normalizeModelId } from "@/lib/ai/types";
 
 function maskSecret(val: string): string {
   if (!val) return "";
@@ -135,10 +136,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const nextProvider = (provider || currentAiSettings.provider || "openai") as AIProviderName;
+    const rawModel = model || currentAiSettings.model || DEFAULT_AI_MODELS[nextProvider];
     const updatePayload: Record<string, unknown> = {
       ai_settings: {
-        provider: provider || currentAiSettings.provider || "openai",
-        model: model || currentAiSettings.model || "gpt-4o",
+        provider: nextProvider,
+        model: normalizeModelId(nextProvider, rawModel),
         encrypted_keys: nextEncryptedKeys,
       },
       updated_at: new Date().toISOString(),

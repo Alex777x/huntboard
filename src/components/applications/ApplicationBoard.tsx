@@ -22,6 +22,8 @@ import {
   AlertCircle,
   Loader2,
   X,
+  Clock,
+  Repeat,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +37,8 @@ import { Application, ApplicationStatus } from "@/types/database";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { localeIncludes } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { detectApplicationReposts } from "@/lib/career-intel/repost-detector";
+import { computeFollowupCadence } from "@/lib/career-intel/pipeline-analytics";
 
 const columnIds: ApplicationStatus[] = [
   "wishlist",
@@ -118,6 +122,16 @@ export function ApplicationBoard() {
         (a.notes && localeIncludes(a.notes, search, locale))
     );
   }, [applications, search, locale]);
+
+  const repostAlerts = React.useMemo(
+    () => detectApplicationReposts(applications),
+    [applications]
+  );
+
+  const followupSummary = React.useMemo(
+    () => computeFollowupCadence(applications),
+    [applications]
+  );
 
   const groupedApplications = React.useMemo(() => {
     const groups = {} as Record<string, Application[]>;
@@ -454,6 +468,8 @@ export function ApplicationBoard() {
                 id={col.id}
                 title={col.title}
                 applications={groupedApplications[col.id] || []}
+                repostAlerts={repostAlerts}
+                followupById={followupSummary.byApplicationId}
                 onAddCard={openAddModal}
                 onEditCard={openEditModal}
               />
@@ -502,8 +518,35 @@ export function ApplicationBoard() {
                         <div className="font-medium text-[#171717] dark:text-[#ededed]">
                           {app.job_title}
                         </div>
-                        <div className="text-xs text-[#525252] dark:text-[#a1a1a6] mt-0.5">
-                          {app.company_name || app.company_id || "—"}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span className="text-xs text-[#525252] dark:text-[#a1a1a6]">
+                            {app.company_name || app.company_id || "—"}
+                          </span>
+                          {followupSummary.byApplicationId[app.id] &&
+                            followupSummary.byApplicationId[app.id].level !== "ok" && (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                                  followupSummary.byApplicationId[app.id].level === "stale"
+                                    ? "border-[#dc2626]/25 bg-[#dc2626]/10 text-[#dc2626] dark:text-[#e5484d]"
+                                    : "border-[#b45309]/25 bg-[#f59e0b]/10 text-[#b45309] dark:text-[#f59e0b]"
+                                }`}
+                              >
+                                <Clock className="h-2.5 w-2.5 stroke-[1.5]" />
+                                <span>
+                                  {t.applications.intel.followUp} ·{" "}
+                                  {followupSummary.byApplicationId[app.id].daysElapsed}
+                                  {t.dashboard.intel.daysUnit}
+                                </span>
+                              </span>
+                            )}
+                          {repostAlerts[app.id] && (
+                            <span className="inline-flex items-center gap-1 rounded-[4px] border border-black/[0.08] bg-[#f4f4f5] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#525252] dark:border-white/[0.08] dark:bg-[#232325] dark:text-[#a1a1a6]">
+                              <Repeat className="h-2.5 w-2.5 stroke-[1.5]" />
+                              <span>
+                                {t.applications.intel.repost} ×{repostAlerts[app.id].clusterSize}
+                              </span>
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="py-3 px-4">

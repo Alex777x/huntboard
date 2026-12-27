@@ -99,7 +99,7 @@ export default function FeedbackPage() {
     fetchData();
   }, [supabase]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title || !description) return;
 
